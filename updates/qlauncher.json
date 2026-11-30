@@ -1,13 +1,23 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.1/QLauncher_0.1.1_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.1/QLauncher_0.1.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.1/QLauncher_0.1.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_armeabi-v7a.apk"
+    ]
+  },
+  "0.1.2": {
+    "versionCode": 1,
+    "changelog": [
+      "Fixed Android settings bouncing back to QLauncher on Fire TV with Home on Fire",
+      "Made QLauncher work with Home on Fire on Fire TV",
+      "Fixed the color picker's Prefer dynamic color row clipping the first letter of its first and last lines",
+      "Fixed the backup file list losing focus when a rescan removes the focused row",
+      "Included the Reddit login in settings backups and restored it on import"
     ]
   },
   "0.1.1": {
