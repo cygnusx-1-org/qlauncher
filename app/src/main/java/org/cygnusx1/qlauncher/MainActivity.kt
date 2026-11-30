@@ -11,8 +11,6 @@ package org.cygnusx1.qlauncher
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -448,14 +446,10 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
         startActivity(SettingsActivity.intent(this, page))
     }
 
-    /** Starts the system settings directly: two apps may answer the generic intent on a Shield. */
+    /** The system settings, in the handler `AppRepository.systemSettingsIntent` picks. */
     private fun openAndroidSettings() {
         panels.clear()
-        val intent = Intent(Settings.ACTION_SETTINGS)
-        val handlers = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        val system = handlers.firstOrNull { (it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0 }
-        if (system != null) intent.setClassName(system.activityInfo.packageName, system.activityInfo.name)
-        tryStart(intent)
+        container.apps.apps.openSystemSettings(this)
     }
 
     override fun appInfo(packageName: String) {
