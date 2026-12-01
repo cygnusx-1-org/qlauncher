@@ -589,7 +589,7 @@ private fun BoxScope.RowView(
 private fun ProgramInfo(card: CardItem, images: CardImages?, x: Dp, y: Dp) {
     val p = card.program ?: return
     Row(Modifier.offset(x, y)) {
-        val banner = images?.app(p.packageName, banner = true, overrideUri = null)
+        val banner = images?.app(p.packageName, banner = true, overrideUri = null, overrideStyle = null)
         if (banner != null) {
             AsyncImage(banner, null, Modifier.size(80.dp, 45.dp))
             Spacer(Modifier.width(8.dp))

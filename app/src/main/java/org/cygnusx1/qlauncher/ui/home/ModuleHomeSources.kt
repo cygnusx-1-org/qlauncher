@@ -58,5 +58,7 @@ class ModuleHomeSources(context: Context) : HomeDataSources {
 
     override val notifications: NotificationSource = c.system.notifications
 
-    override val images = CardImages { key, banner, overrideUri -> AppImage(key, if (banner) AppImage.Kind.Banner else AppImage.Kind.Icon, overrideUri) }
+    override val images = CardImages { key, banner, overrideUri, overrideStyle ->
+        AppImage(key, if (banner) AppImage.Kind.Banner else AppImage.Kind.Icon, overrideUri, overrideStyle)
+    }
 }

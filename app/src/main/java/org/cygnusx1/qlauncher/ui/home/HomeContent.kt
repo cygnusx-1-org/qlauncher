@@ -10,10 +10,14 @@ package org.cygnusx1.qlauncher.ui.home
 
 import android.content.Context
 import android.os.LocaleList
+import org.cygnusx1.qlauncher.apps.qicon.QIconArchive
+import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
+import org.cygnusx1.qlauncher.apps.qicon.resolve
 import org.cygnusx1.qlauncher.data.Category
 import org.cygnusx1.qlauncher.data.CategoryType
 import org.cygnusx1.qlauncher.data.ItemKeys
 import org.cygnusx1.qlauncher.data.ItemOverride
+import org.cygnusx1.qlauncher.data.QIconStyle
 import org.cygnusx1.qlauncher.data.SortOrder
 import org.cygnusx1.qlauncher.settings.CardRatio
 import org.cygnusx1.qlauncher.settings.Keys
@@ -142,17 +146,19 @@ class HomeContent(private val context: Context, private val images: CardImages) 
     private fun app(a: HomeApp, input: HomeInputs): CardItem {
         val o = input.overrides[a.key]
         val tv = a.isTv
+        val qicon = QIconFiles.fileOf(o?.iconUri)
         return CardItem(
             key = a.key,
             title = o?.title ?: a.label,
             kind = if (tv) CardKind.TvApp else CardKind.MobileApp,
-            image = images.app(a.key, banner = tv, overrideUri = o?.iconUri),
+            image = images.app(a.key, banner = tv, overrideUri = o?.iconUri, overrideStyle = o?.iconStyle),
             ratio = if (tv) tvRatio(input) else mobileRatio(input),
             packageName = a.packageName,
             cropToFill = o?.cropToFill ?: false,
             parentalLocked = o?.parentalLocked ?: false,
             customImage = !o?.iconUri.isNullOrBlank(),
-            transparentImage = IconPackRepository.isSetIcon(o?.iconUri),
+            qicon = qicon != null,
+            transparentImage = if (qicon != null) QIconArchive.cachedSpec(qicon)?.resolve(o?.iconStyle)?.transparent == true else IconPackRepository.isSetIcon(o?.iconUri),
         )
     }
 
@@ -187,5 +193,6 @@ class HomeContent(private val context: Context, private val images: CardImages) 
 
 /** Coil models for card images; the apps subsystem supplies the real one. */
 fun interface CardImages {
-    fun app(key: String, banner: Boolean, overrideUri: String?): Any?
+    /** [overrideUri] and [overrideStyle] are the item's own icon and its `.qicon` style, so the model changes with them. */
+    fun app(key: String, banner: Boolean, overrideUri: String?, overrideStyle: QIconStyle?): Any?
 }

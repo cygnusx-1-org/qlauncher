@@ -43,6 +43,8 @@ data class CardItem(
     val customImage: Boolean = false,
     /** [image] is an icon set's transparent icon: drawn straight on the wallpaper, with no card. */
     val transparentImage: Boolean = false,
+    /** [image] is a `.qicon` icon, drawn at the card's size and filling it. */
+    val qicon: Boolean = false,
 )
 
 /** One visible category row. */

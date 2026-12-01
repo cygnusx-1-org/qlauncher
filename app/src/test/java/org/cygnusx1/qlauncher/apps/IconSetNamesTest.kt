@@ -49,6 +49,18 @@ class IconSetNamesTest {
     }
 
     @Test
+    fun qiconFilesAreIcons() {
+        val top = "o-r-abc1234"
+        assertEquals("banners" to "Electric Eel.qicon", IconSetNames.styleEntry("$top/icons/styles/banners/Electric Eel.qicon", "icons/styles"))
+        assertEquals("banners" to "Plex.QICON", IconSetNames.styleEntry("$top/icons/styles/banners/Plex.QICON", "icons/styles"))
+        assertNull(IconSetNames.styleEntry("$top/icons/styles/banners/Plex.qicon.zip", "icons/styles"))
+        assertEquals(
+            mapOf("Electric Eel-Glossy.qicon" to "Electric Eel", "Plex-Glossy.png" to "Plex", "Kodi-Glossy.qicon" to "Kodi"),
+            IconSetNames.displayNames(listOf("Electric Eel-Glossy.qicon", "Plex-Glossy.png", "Kodi-Glossy.qicon")),
+        )
+    }
+
+    @Test
     fun entriesUnderAnotherPath() {
         val top = "o-r-abc1234"
         assertEquals("dark" to "Plex.png", IconSetNames.styleEntry("$top/sets/dark/Plex.png", "sets"))

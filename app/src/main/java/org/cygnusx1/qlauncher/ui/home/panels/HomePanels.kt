@@ -31,6 +31,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -40,11 +41,15 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.R
+import org.cygnusx1.qlauncher.apps.qicon.QIconImage
+import org.cygnusx1.qlauncher.apps.qicon.QIconSpec
+import org.cygnusx1.qlauncher.apps.qicon.resolve
 import org.cygnusx1.qlauncher.data.Category
 import org.cygnusx1.qlauncher.data.CategoryIds
 import org.cygnusx1.qlauncher.data.CategorySize
 import org.cygnusx1.qlauncher.data.CategoryType
 import org.cygnusx1.qlauncher.data.ItemKeys
+import org.cygnusx1.qlauncher.data.QIconStyle
 import org.cygnusx1.qlauncher.data.SortOrder
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.shared.Channel
@@ -68,6 +73,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import org.cygnusx1.qlauncher.ui.components.WallpaperGallery
 import org.cygnusx1.qlauncher.ui.components.GalleryItem
+import kotlin.math.roundToInt
 
 /** The side panels the home screen opens. */
 @Immutable
@@ -90,6 +96,17 @@ sealed interface PanelSpec {
 
     /** *Change icon › <icon set style>*: the style's icons, those matching the item first. */
     data class SetIcons(val icons: List<org.cygnusx1.qlauncher.apps.iconpack.IconSetIcon>, val itemKey: String) : PanelSpec
+
+    /** *Icon style*: the presets and choices of a card's `.qicon` icon. */
+    data class IconStyle(val itemKey: String) : PanelSpec
+
+    /** A colour of a card's `.qicon` icon: [target] is [BACKGROUND], [ALL_TEXT] or a word's index. */
+    data class IconStyleColor(val itemKey: String, val target: Int) : PanelSpec {
+        companion object {
+            const val BACKGROUND = -2
+            const val ALL_TEXT = -1
+        }
+    }
     data class Folder(val categoryId: Int) : PanelSpec
     data object Notifications : PanelSpec
     data object Channels : PanelSpec
@@ -151,6 +168,33 @@ fun HomePanelHost(stack: SnapshotStateList<PanelSpec>, controller: HomeControlle
             )
         }
         is PanelSpec.Rename -> RenamePanel(spec, controller, nav)
+        is PanelSpec.IconStyleColor -> {
+            val inputs by controller.inputs.collectAsStateWithLifecycle()
+            val uri = inputs.overrides[spec.itemKey]?.iconUri
+            val qicon = remember(uri) { controller.qiconOf(spec.itemKey) }
+            val look = qicon?.second?.resolve(inputs.overrides[spec.itemKey]?.iconStyle)
+            val initial = when (spec.target) {
+                PanelSpec.IconStyleColor.BACKGROUND -> look?.background
+                PanelSpec.IconStyleColor.ALL_TEXT -> look?.wordColors?.firstOrNull()
+                else -> look?.wordColors?.getOrNull(spec.target)
+            } ?: 0xFF000000.toInt()
+            ColorPickerPanel(
+                initial = initial,
+                allowDynamic = false,
+                onResult = { v ->
+                    controller.updateIconStyle(spec.itemKey) { st ->
+                        when (spec.target) {
+                            PanelSpec.IconStyleColor.BACKGROUND -> st.copy(background = v)
+                            // One colour for every word replaces the colours chosen for single words.
+                            PanelSpec.IconStyleColor.ALL_TEXT -> st.copy(textColor = v, wordColors = emptyMap())
+                            else -> st.copy(wordColors = st.wordColors + (spec.target to v))
+                        }
+                    }
+                    nav.pop()
+                },
+                onCancel = { nav.pop() },
+            )
+        }
         // *Change icon › From picture*: QLauncher's own gallery, so no file manager is needed.
         is PanelSpec.Pictures -> WallpaperGallery(
             items = spec.items.map { GalleryItem(it.uri, it.name) },
@@ -267,7 +311,7 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
                             add(
                                 PanelRow.Item(
                                     a.key, card.title,
-                                    leading = { BannerThumb(controller.sources.images.app(a.key, a.isTv, o?.iconUri), a.isTv) },
+                                    leading = { BannerThumb(controller.sources.images.app(a.key, a.isTv, o?.iconUri, o?.iconStyle), a.isTv) },
                                     onClick = { actions.open(card, null) },
                                 ),
                             )
@@ -472,6 +516,12 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
                                 controller.loadIconSetIcons(spec.itemKey) { icons -> if (icons.isNotEmpty() && nav.isTop(spec)) nav.push(PanelSpec.SetIcons(icons, spec.itemKey)) }
                             }))
                         }
+                        // The .qicon icons QLauncher ships, such as Electric Eel's.
+                        if (controller.hasBundledQIcons()) {
+                            add(PanelRow.Item("builtin_icons", s(R.string.menu_icon_builtin), icon = "auto_awesome", onClick = {
+                                controller.loadBundledQIcons(spec.itemKey) { icons -> if (icons.isNotEmpty() && nav.isTop(spec)) nav.push(PanelSpec.SetIcons(icons, spec.itemKey)) }
+                            }))
+                        }
                     }
                     if (current != null) {
                         add(PanelRow.Item("reset", s(R.string.menu_icon_reset), icon = "restart_alt", onClick = {
@@ -504,7 +554,14 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
 
         is PanelSpec.ChannelApp -> channelAppPanel(spec.packageName, inputs, channels, controller)
 
-        is PanelSpec.CategoryColor, is PanelSpec.Rename, is PanelSpec.Pictures, is PanelSpec.SetIcons -> Built(emptyList())
+        is PanelSpec.IconStyle -> {
+            // Read once per icon, not on every change of the card's style.
+            val uri = inputs.overrides[spec.itemKey]?.iconUri
+            val qicon = remember(uri) { controller.qiconOf(spec.itemKey) }
+            iconStylePanel(spec, qicon, inputs, controller, nav, resources.configuration.locales[0], ::s)
+        }
+
+        is PanelSpec.CategoryColor, is PanelSpec.Rename, is PanelSpec.Pictures, is PanelSpec.SetIcons, is PanelSpec.IconStyleColor -> Built(emptyList())
     }
 }
 
@@ -640,10 +697,126 @@ private fun appMenu(
             add(PanelRow.Section("appearance", t(R.string.menu_appearance)))
             add(PanelRow.Item("title", t(R.string.menu_title), subtitle = card.title, icon = "title", onClick = { nav.push(PanelSpec.Rename(card.key, null)) }))
             add(PanelRow.Item("icon", t(R.string.menu_change_icon), icon = "image", onClick = { nav.push(PanelSpec.ChangeIcon(card.key, null)) }))
-            add(PanelRow.Item("crop", t(R.string.menu_crop), icon = "crop", trailing = PanelTrailing.Switch(card.cropToFill), onClick = { controller.toggleCrop(card.key) }))
+            if (card.qicon) {
+                // A .qicon icon always fills its card: its own choices take the place of Crop to fill.
+                add(PanelRow.Item("icon_style", t(R.string.menu_icon_style), icon = "palette", trailing = PanelTrailing.Chevron, onClick = { nav.push(PanelSpec.IconStyle(card.key)) }))
+            } else {
+                add(PanelRow.Item("crop", t(R.string.menu_crop), icon = "crop", trailing = PanelTrailing.Switch(card.cropToFill), onClick = { controller.toggleCrop(card.key) }))
+            }
         }
     }
     return Built(rows, title = card.title, wrap = true)
+}
+
+/**
+ * *Icon style* of a card's `.qicon` icon: the file's presets (each with a picture of it), then the
+ * single choices. Every row stays in place whatever is chosen: a choice that does not apply is
+ * greyed out, not removed, so the rows below never move.
+ */
+private fun iconStylePanel(
+    spec: PanelSpec.IconStyle,
+    loaded: Pair<java.io.File, QIconSpec>?,
+    inputs: HomeInputs,
+    controller: HomeController,
+    nav: PanelNav,
+    locale: java.util.Locale,
+    s: (Int, Array<out Any>) -> String,
+): Built {
+    fun t(id: Int, vararg a: Any) = s(id, a)
+    val key = spec.itemKey
+    val (file, qicon) = loaded ?: return Built(emptyList(), title = t(R.string.menu_icon_style), icon = "palette")
+    val stored = inputs.overrides[key]?.iconStyle
+    val style = stored ?: qicon.defaultStyle
+    val look = qicon.resolve(stored)
+    val words = qicon.text?.words.orEmpty()
+    fun scaleRow(rowKey: String, title: Int, value: Int?, enabled: Boolean, set: QIconStyle.(Int) -> QIconStyle): PanelRow.Item {
+        val percent = value ?: 100
+        val step = ((percent - QIconStyle.MIN_SCALE) / SCALE_STEP.toFloat()).roundToInt()
+        return sliderItem(
+            rowKey, t(title), step, 0, (QIconStyle.MAX_SCALE - QIconStyle.MIN_SCALE) / SCALE_STEP,
+            label = { "$percent%" },
+            onChange = { v -> controller.updateIconStyle(key) { it.set(QIconStyle.MIN_SCALE + v * SCALE_STEP) } },
+            enabled = enabled,
+        )
+    }
+    fun colorRow(rowKey: String, title: String, argb: Int?, target: Int, enabled: Boolean) = PanelRow.Item(
+        rowKey, title,
+        leading = { ColorSwatch(argb, enabled) },
+        leadingWide = false,
+        trailing = PanelTrailing.Chevron,
+        enabled = enabled,
+        onClick = { nav.push(PanelSpec.IconStyleColor(key, target)) },
+    )
+    val rows = buildList {
+        if (qicon.presets.isNotEmpty()) {
+            add(PanelRow.Section("presets", t(R.string.icon_style_presets)))
+            // The file's own look is offered as Default, unless the file names a default preset or
+            // a preset already is its own look.
+            // Each preset by its name in the app's language, when the file has one.
+            val own = qicon.presets.map { it.label(locale) to it.style }
+            val withDefault = qicon.defaultPreset == null && own.none { it.second == QIconStyle() }
+            val presets = if (withDefault) listOf(t(R.string.backup_font_default) to QIconStyle()) + own else own
+            presets.forEachIndexed { i, (name, preset) ->
+                add(
+                    PanelRow.Item(
+                        "preset_$i", name,
+                        leading = { BannerThumb(QIconImage(file.path, preset), true) },
+                        trailing = PanelTrailing.Check(style == preset),
+                        onClick = { controller.setIconStyle(key, if (withDefault && i == 0) null else preset) },
+                    ),
+                )
+            }
+            add(PanelRow.Section("adjust", t(R.string.icon_style_adjust)))
+        }
+        if (qicon.hasText) {
+            add(PanelRow.Item("show_text", t(R.string.icon_style_show_text), icon = "title", trailing = PanelTrailing.Switch(look.showText), onClick = {
+                controller.updateIconStyle(key) { it.copy(showText = !look.showText) }
+            }))
+        }
+        if (qicon.logo != null) add(scaleRow("logo_size", R.string.icon_style_logo_size, style.logoScale, true) { copy(logoScale = it) })
+        if (qicon.logo?.shadow != null) {
+            add(PanelRow.Item("shadow", t(R.string.icon_style_shadow), icon = "blur_on", trailing = PanelTrailing.Switch(look.shadow != null), onClick = {
+                controller.updateIconStyle(key) { it.copy(shadow = look.shadow == null) }
+            }))
+        }
+        if (qicon.hasText) add(scaleRow("text_size", R.string.icon_style_text_size, style.textScale, look.showText) { copy(textScale = it) })
+        add(PanelRow.Item("transparent", t(R.string.icon_style_transparent), icon = "opacity", trailing = PanelTrailing.Switch(look.transparent), onClick = {
+            controller.updateIconStyle(key) { it.copy(transparent = !look.transparent) }
+        }))
+        add(colorRow("background", t(R.string.settings_background_color), look.background, PanelSpec.IconStyleColor.BACKGROUND, !look.transparent))
+        if (qicon.hasText) {
+            val single = look.wordColors.distinct().singleOrNull()
+            add(colorRow("text_color", t(R.string.icon_style_text_color), single, PanelSpec.IconStyleColor.ALL_TEXT, look.showText))
+            if (words.size > 1) {
+                words.forEachIndexed { i, w ->
+                    add(colorRow("word_$i", t(R.string.icon_style_word_color, w.text), look.wordColors.getOrNull(i), i, look.showText))
+                }
+            }
+        }
+        add(PanelRow.Item("reset", t(R.string.menu_icon_reset), icon = "restart_alt", enabled = style != qicon.defaultStyle, onClick = { controller.setIconStyle(key, null) }))
+    }
+    return Built(rows, title = t(R.string.menu_icon_style), icon = "palette")
+}
+
+/** Steps of the size sliders of *Icon style*, in percent. */
+private const val SCALE_STEP = 5
+
+/** A colour's swatch where a row's icon goes, dimmed like the row; several colours at once show as a palette. */
+@Composable
+private fun ColorSwatch(argb: Int?, enabled: Boolean) {
+    val alpha = if (enabled) 1f else 0.4f
+    if (argb == null) {
+        MaterialIcon("palette", size = 24.dp, tint = Color.White.copy(alpha = 0.85f * alpha))
+    } else {
+        Box(
+            Modifier
+                .size(22.dp)
+                .graphicsLayer { this.alpha = alpha }
+                .background(Color.White.copy(alpha = 0.85f), CircleShape)
+                .padding(2.dp)
+                .background(Color(argb), CircleShape),
+        )
+    }
 }
 
 private fun notificationsPanel(
@@ -730,8 +903,9 @@ private fun sliderItem(
     label: (Int) -> String,
     onChange: (Int) -> Unit,
     icon: String? = null,
+    enabled: Boolean = true,
 ): PanelRow.Item = PanelRow.Item(
-    key, title, subtitle = label(value), icon = icon,
+    key, title, subtitle = label(value), icon = icon, enabled = enabled,
     onHorizontal = { d ->
         val next = (value + d).coerceIn(min, max)
         if (next != value) onChange(next)

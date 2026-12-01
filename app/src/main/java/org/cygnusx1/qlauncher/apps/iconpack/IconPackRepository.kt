@@ -42,7 +42,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.cygnusx1.qlauncher.apps.PackageEvent
 import org.cygnusx1.qlauncher.apps.PmCompat
+import org.cygnusx1.qlauncher.apps.qicon.QIconArchive
+import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
+import org.cygnusx1.qlauncher.apps.qicon.QIconFormat
 import org.cygnusx1.qlauncher.data.ItemOverrideStore
+import org.cygnusx1.qlauncher.data.QIconStyle
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.settings.SettingsRepository
 import java.io.File
@@ -236,7 +240,7 @@ class IconPackRepository internal constructor(
     suspend fun savePickedIcon(itemKey: String, result: Intent?): Boolean = withContext(Dispatchers.IO) {
         val bitmap = result?.let(::bitmapFrom) ?: return@withContext false
         val uri = storeIcon(itemKey, bitmap) ?: return@withContext false
-        overrides.update(itemKey) { it.copy(iconUri = uri) }
+        overrides.update(itemKey) { it.copy(iconUri = uri, iconStyle = null) }
         true
     }
 
@@ -246,7 +250,7 @@ class IconPackRepository internal constructor(
      */
     fun setIcon(itemKey: String, uri: String?) {
         val current = overrides[itemKey]?.iconUri
-        overrides.update(itemKey) { it.copy(iconUri = uri) }
+        overrides.update(itemKey) { it.copy(iconUri = uri, iconStyle = styleFor(uri, it.iconStyle)) }
         if (current != null && current != uri) scope.launch(Dispatchers.IO) { deleteOwnIcon(current) }
     }
 
@@ -270,25 +274,30 @@ class IconPackRepository internal constructor(
     }
 
     /**
-     * Stores a copy of the PNG [source] as the custom icon of [itemKey] (an icon set's icon), so
-     * it is backed up and outlives the set.
+     * Stores a copy of [source] (an icon set's PNG or `.qicon` file) as the custom icon of
+     * [itemKey], so it is backed up and outlives the set. A `.qicon` replacing another keeps the
+     * card's style (the same app in another style of the set); anything else drops it.
      */
     suspend fun saveIconFile(itemKey: String, source: File): Boolean = withContext(Dispatchers.IO) {
-        val uri = storeIcon(itemKey, SET_PREFIX) { file -> source.copyTo(file, overwrite = true) } ?: return@withContext false
-        overrides.update(itemKey) { it.copy(iconUri = uri) }
+        val ext = if (QIconArchive.isQIconName(source.name)) QIconFormat.EXTENSION else "png"
+        val uri = storeIcon(itemKey, SET_PREFIX, ext) { file -> source.copyTo(file, overwrite = true) } ?: return@withContext false
+        overrides.update(itemKey) { it.copy(iconUri = uri, iconStyle = styleFor(uri, it.iconStyle)) }
         true
     }
 
+    /** The card style to keep with a new icon [uri]: only a `.qicon` has one. */
+    private fun styleFor(uri: String?, current: QIconStyle?): QIconStyle? = current?.takeIf { QIconFiles.isQIcon(uri) }
+
     private fun storeIcon(itemKey: String, bitmap: Bitmap): String? =
-        storeIcon(itemKey, OWN_PREFIX) { file -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        storeIcon(itemKey, OWN_PREFIX, "png") { file -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
 
     /**
      * Writes a new file of ours with [write], deletes the item's previous one, and returns its URI.
      * [prefix] tells an icon set's icons ([SET_PREFIX]) from the rest, for [resetSetIcons].
      */
-    private fun storeIcon(itemKey: String, prefix: String, write: (File) -> Unit): String? = runCatching {
+    private fun storeIcon(itemKey: String, prefix: String, extension: String, write: (File) -> Unit): String? = runCatching {
         iconsDir.mkdirs()
-        val name = "$prefix${sha1(itemKey).take(16)}_${System.currentTimeMillis()}.png"
+        val name = "$prefix${sha1(itemKey).take(16)}_${System.currentTimeMillis()}.$extension"
         val file = File(iconsDir, name)
         write(file)
         overrides[itemKey]?.iconUri?.let(::deleteOwnIcon)
@@ -337,7 +346,10 @@ class IconPackRepository internal constructor(
         /** Our copies of icons from an icon set ([saveIconFile]). */
         private const val SET_PREFIX = "set_"
 
-        /** Whether [uri] is our copy of an icon set's icon, which is drawn with no card behind it. */
+        /**
+         * Whether [uri] is our copy of an icon set's icon, which is drawn with no card behind it
+         * (a `.qicon` icon may ask for its background instead).
+         */
         fun isSetIcon(uri: String?): Boolean =
             uri != null && uri.startsWith("file:") && uri.substringAfterLast('/').startsWith(SET_PREFIX)
     }

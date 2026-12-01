@@ -18,7 +18,6 @@ import android.util.DisplayMetrics
 import androidx.core.graphics.drawable.toBitmap
 import coil3.ComponentRegistry
 import coil3.ImageLoader
-import coil3.Uri
 import coil3.asImage
 import coil3.decode.DataSource
 import coil3.fetch.FetchResult
@@ -34,9 +33,12 @@ import org.cygnusx1.qlauncher.apps.AppKeys
 import org.cygnusx1.qlauncher.apps.AppRepository
 import org.cygnusx1.qlauncher.apps.ItemKind
 import org.cygnusx1.qlauncher.apps.iconpack.IconPackRepository
+import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
+import org.cygnusx1.qlauncher.apps.qicon.QIconImage
 import org.cygnusx1.qlauncher.apps.shortcuts.ShortcutRepository
 import org.cygnusx1.qlauncher.channels.inputs.TvInputRepository
 import org.cygnusx1.qlauncher.data.ItemOverrideStore
+import org.cygnusx1.qlauncher.data.QIconStyle
 
 /**
  * The image of an item card, for Coil: `AsyncImage(model = AppImage(itemKey, AppImage.Kind.Banner))`.
@@ -52,6 +54,8 @@ data class AppImage(
      * icon stayed on screen until QLauncher restarted.
      */
     val customUri: String? = null,
+    /** How a `.qicon` [customUri] is shown (`ItemOverride.iconStyle`); like [customUri], only part of the model. */
+    val customStyle: QIconStyle? = null,
 ) {
     enum class Kind {
         /** 16:9: the activity banner, else the app banner, else the icon. */
@@ -175,9 +179,14 @@ class AppImages internal constructor(
         pm.getResourcesForApplication(pkg).getDrawableForDensity(resId, DisplayMetrics.DENSITY_XXXHIGH, null)
     }.getOrNull()
 
-    private inner class CustomIconMapper : Mapper<AppImage, Uri> {
-        override fun map(data: AppImage, options: Options): Uri? =
-            overrides[data.itemKey]?.iconUri?.takeIf { it.isNotBlank() }?.toUri()
+    /** The item's own picture: a `.qicon` file is drawn with the card's style, anything else loads as is. */
+    private inner class CustomIconMapper : Mapper<AppImage, Any> {
+        override fun map(data: AppImage, options: Options): Any? {
+            val o = overrides[data.itemKey] ?: return null
+            val uri = o.iconUri?.takeIf { it.isNotBlank() } ?: return null
+            QIconFiles.fileOf(uri)?.let { return QIconImage(it.path, o.iconStyle) }
+            return uri.toUri()
+        }
     }
 
     private inner class AppImageKeyer : Keyer<AppImage> {

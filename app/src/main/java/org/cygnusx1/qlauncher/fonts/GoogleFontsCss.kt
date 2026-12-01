@@ -99,8 +99,16 @@ class GoogleFontsCss(
             http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
                 if (!resp.isSuccessful) return Result.Failed
                 target.parentFile?.mkdirs()
-                val tmp = File(target.path + ".part")
-                tmp.outputStream().use { out -> resp.body.byteStream().copyTo(out) }
+                // A file of its own: *Font* and .qicon icons each have a GoogleFontsCss on this
+                // folder, and the same font fetched by both at once must not share one.
+                val tmp = File.createTempFile(target.name, ".part", target.parentFile)
+                try {
+                    tmp.outputStream().use { out -> resp.body.byteStream().copyTo(out) }
+                } catch (e: IOException) {
+                    // A download cut short leaves nothing behind: each attempt has a new name.
+                    tmp.delete()
+                    throw e
+                }
                 if (!looksLikeFont(tmp)) {
                     tmp.delete()
                     return Result.Failed

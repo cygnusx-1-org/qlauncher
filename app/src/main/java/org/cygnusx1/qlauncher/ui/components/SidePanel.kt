@@ -96,6 +96,9 @@ sealed interface PanelTrailing {
     data class Switch(val checked: Boolean) : PanelTrailing
     data class Hidden(val hidden: Boolean) : PanelTrailing
     data class Text(val text: String) : PanelTrailing
+
+    /** A check mark when [checked]; its room is kept either way, so the title never moves. */
+    data class Check(val checked: Boolean) : PanelTrailing
 }
 
 /** A row of a side panel. */
@@ -351,6 +354,9 @@ private fun PanelItemRow(r: PanelRow.Item, focused: Boolean, tag: String) {
                 MaterialIcon("visibility_off", Modifier.align(Alignment.CenterEnd).padding(end = PanelDimens.Inset), 22.dp, Color.White.copy(alpha = 0.6f))
             }
             is PanelTrailing.Text -> Text(t.text, color = Color.White.copy(alpha = 0.6f), style = QTheme.type.rowDescription, modifier = Modifier.align(Alignment.CenterEnd).padding(end = PanelDimens.Inset))
+            is PanelTrailing.Check -> if (t.checked) {
+                MaterialIcon("check", Modifier.align(Alignment.CenterEnd).padding(end = PanelDimens.Inset), 24.dp, QTheme.colors.accent)
+            }
         }
     }
 }

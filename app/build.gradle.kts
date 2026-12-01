@@ -224,7 +224,34 @@ abstract class ReleaseApkTask : DefaultTask() {
     }
 }
 
+/**
+ * Puts the example `.qicon` icons (the `.qicon` files in `examples/qicon`) into the app's assets
+ * under `qicons`, so Change icon › Built-in icons offers them. The repository keeps one copy of each.
+ */
+abstract class BundleQIconsTask : DefaultTask() {
+    @get:InputFiles
+    abstract val icons: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile.resolve("qicons")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        icons.files.forEach { it.copyTo(File(dir, it.name), overwrite = true) }
+    }
+}
+
+val bundleQIcons = tasks.register<BundleQIconsTask>("bundleQIcons") {
+    icons.from(rootProject.fileTree("examples/qicon") { include("*.qicon") })
+}
+
 androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleQIcons, BundleQIconsTask::outputDir)
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         val version = android.defaultConfig.versionName!!
         val dir = layout.buildDirectory.dir("outputs/release")

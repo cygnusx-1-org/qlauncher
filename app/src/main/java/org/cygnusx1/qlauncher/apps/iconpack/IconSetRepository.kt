@@ -76,7 +76,7 @@ sealed interface IconSetStatus {
 
 /**
  * *Cards › Icon set*: icons from a GitHub repository laid out as `<path>/<style>/<name>.png`
- * ([IconSetSource]), such as DrZacharySmith/projectivy-transparent-icons with `icons/styles`.
+ * or `<name>.qicon` ([IconSetSource]), such as DrZacharySmith/projectivy-transparent-icons with `icons/styles`.
  * One set is kept at a time: the archive of the chosen release is streamed and every style
  * folder is extracted (the rest of the archive is skipped), then the user picks the style that
  * *Change icon* offers.
@@ -246,7 +246,7 @@ class IconSetRepository internal constructor(
         val style = m.style ?: return@withContext emptyList()
         val key = "${m.repo}@${m.tag}/$style"
         iconCache?.takeIf { it.first == key }?.let { return@withContext it.second }
-        val files = File(File(root, STYLES), style).listFiles { f -> f.isFile && f.name.endsWith(".png", ignoreCase = true) }.orEmpty().toList()
+        val files = File(File(root, STYLES), style).listFiles { f -> f.isFile && IconSetNames.isIconFile(f.name) }.orEmpty().toList()
         val names = IconSetNames.displayNames(files.map { it.name })
         val list = files.map { IconSetIcon(names[it.name] ?: it.nameWithoutExtension, it) }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })

@@ -145,8 +145,9 @@ fun HomeCard(
         else -> style.background
     }
     val animatedBg by animateColorAsState(baseBg, tween(if (animate) 1000 else 0), label = "cardBg")
-    // An icon set's transparent icon sits straight on the wallpaper, focused or not, from its
-    // first frame: never faded out from the card colour a slot showed before.
+    // An icon set's transparent icon (a .qicon one with a transparent background too) sits
+    // straight on the wallpaper, focused or not, from its first frame: never faded out from the
+    // card colour a slot showed before.
     val bg = if (item.transparentImage) Color.Transparent else animatedBg
     val radius = height * style.corner / 2
     val shape = RoundedCornerShape(radius)
@@ -229,14 +230,19 @@ private fun CardContent(item: CardItem, focused: Boolean, style: CardStyle, onDo
         model != null -> {
             // Banners, posters and artwork fill the card. The user's own picture is shown whole
             // (an icon that is not 16:9 keeps its edges) unless *Crop to fill* is on; on a TV
-            // card it still spans the card, so a 16:9 one looks the same either way.
-            val fill = if (item.customImage) item.cropToFill else item.kind == CardKind.TvApp || item.kind == CardKind.Program || item.kind == CardKind.NowPlaying || item.cropToFill
+            // card it still spans the card, so a 16:9 one looks the same either way. A .qicon
+            // icon is drawn at the card's own size, so it fills it exactly, in its own colours.
+            val fill = when {
+                item.qicon -> true
+                item.customImage -> item.cropToFill
+                else -> item.kind == CardKind.TvApp || item.kind == CardKind.Program || item.kind == CardKind.NowPlaying || item.cropToFill
+            }
             val inset = !fill && item.kind != CardKind.TvApp
             AsyncImage(
                 model = model,
                 contentDescription = item.title,
                 contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
-                colorFilter = tint?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
+                colorFilter = tint?.takeIf { !item.qicon }?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (inset) Modifier.padding(12.dp) else Modifier),

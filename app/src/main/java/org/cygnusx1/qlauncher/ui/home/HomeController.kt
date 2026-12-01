@@ -32,16 +32,21 @@ import kotlinx.coroutines.withContext
 import org.cygnusx1.qlauncher.AppContainer
 import org.cygnusx1.qlauncher.apps.iconpack.IconSetIcon
 import org.cygnusx1.qlauncher.apps.iconpack.IconSetNames
+import org.cygnusx1.qlauncher.apps.qicon.QIconArchive
+import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
+import org.cygnusx1.qlauncher.apps.qicon.QIconSpec
 import org.cygnusx1.qlauncher.data.Category
 import org.cygnusx1.qlauncher.data.CategoryIds
 import org.cygnusx1.qlauncher.data.CategoryList
 import org.cygnusx1.qlauncher.data.CategoryType
+import org.cygnusx1.qlauncher.data.QIconStyle
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.shared.Channel
 import org.cygnusx1.qlauncher.shared.NotificationSource
 import org.cygnusx1.qlauncher.shared.NowPlaying
 import org.cygnusx1.qlauncher.shared.Program
 import org.cygnusx1.qlauncher.shared.ProgramSource
+import java.io.File
 
 /** What the home screen reads from the other subsystems. */
 interface HomeDataSources {
@@ -251,12 +256,39 @@ class HomeController(
         }
     }
 
-    /** Puts [icon] of the icon set on [key]'s card. */
+    /** Whether QLauncher ships `.qicon` icons (*Change icon › Built-in icons*). */
+    fun hasBundledQIcons(): Boolean = container.apps.bundledQIcons.available
+
+    /** The built-in `.qicon` icons, those whose name fits [key]'s title first; [onLoaded] runs on the main thread. */
+    fun loadBundledQIcons(key: String, onLoaded: (List<IconSetIcon>) -> Unit) {
+        container.scope.launch {
+            val title = container.itemOverrides[key]?.title?.takeIf { it.isNotBlank() } ?: container.apps.apps[key]?.label.orEmpty()
+            val icons = container.apps.bundledQIcons.iconsFor(title)
+            withContext(Dispatchers.Main) { onLoaded(icons) }
+        }
+    }
+
+    /** Puts [icon] (of the icon set, or a built-in one) on [key]'s card. */
     fun applyIconSetIcon(key: String, icon: IconSetIcon) {
         container.scope.launch { container.apps.iconSets.apply(key, icon) }
     }
 
     fun toggleCrop(key: String) = container.itemOverrides.update(key) { it.copy(cropToFill = !it.cropToFill) }
+
+    /** The `.qicon` file on [key]'s card and what it describes, or null when the card has none (or it cannot be read). */
+    fun qiconOf(key: String): Pair<File, QIconSpec>? {
+        val file = QIconFiles.fileOf(container.itemOverrides[key]?.iconUri) ?: return null
+        return QIconArchive.cachedSpec(file)?.let { file to it }
+    }
+
+    /** Sets how [key]'s `.qicon` icon is shown (a preset's style); null is the file's default look. */
+    fun setIconStyle(key: String, style: QIconStyle?) = container.itemOverrides.update(key) { it.copy(iconStyle = style) }
+
+    /** Changes one choice of [key]'s `.qicon` style, starting from the file's default look when the card has none. */
+    fun updateIconStyle(key: String, transform: (QIconStyle) -> QIconStyle) {
+        val default = qiconOf(key)?.second?.defaultStyle ?: QIconStyle()
+        container.itemOverrides.update(key) { o -> o.copy(iconStyle = transform(o.iconStyle ?: default)) }
+    }
 
     fun setParentalLocked(key: String, locked: Boolean) = container.itemOverrides.update(key) { it.copy(parentalLocked = locked) }
 
@@ -286,5 +318,5 @@ object EmptyHomeSources : HomeDataSources {
     override val availability = MutableStateFlow(ActionAvailability())
     override val programs: ProgramSource? = null
     override val notifications: NotificationSource? = null
-    override val images = CardImages { _, _, _ -> null }
+    override val images = CardImages { _, _, _, _ -> null }
 }

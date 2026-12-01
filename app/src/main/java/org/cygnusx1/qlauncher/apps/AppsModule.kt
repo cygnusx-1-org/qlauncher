@@ -28,6 +28,10 @@ import org.cygnusx1.qlauncher.apps.iconpack.IconSetRepository
 import org.cygnusx1.qlauncher.apps.image.AppImage
 import org.cygnusx1.qlauncher.apps.image.AppImageSource
 import org.cygnusx1.qlauncher.apps.image.AppImages
+import org.cygnusx1.qlauncher.apps.qicon.BundledQIcons
+import org.cygnusx1.qlauncher.apps.qicon.QIconFonts
+import org.cygnusx1.qlauncher.apps.qicon.QIconImage
+import org.cygnusx1.qlauncher.apps.qicon.QIconImages
 import org.cygnusx1.qlauncher.apps.shortcuts.PinnedShortcuts
 import org.cygnusx1.qlauncher.apps.shortcuts.ShortcutRepository
 import org.cygnusx1.qlauncher.channels.ChannelEditor
@@ -95,8 +99,17 @@ class AppsModule(private val container: AppContainer) {
 
     val images: AppImages = AppImages(context, apps, container.itemOverrides, iconPacks, shortcuts, inputs)
 
-    /** Adds the [AppImage] mapper, keyer and fetcher to the app's Coil image loader. */
-    fun registerImageComponents(builder: ComponentRegistry.Builder) = images.register(builder)
+    /** `.qicon` icons, drawn at the size each card shows them. */
+    val qicons: QIconImages = QIconImages(QIconFonts(context) { container.okHttp })
+
+    /** *Change icon › Built-in icons*: the `.qicon` icons QLauncher ships. */
+    val bundledQIcons: BundledQIcons = BundledQIcons(context)
+
+    /** Adds the [AppImage] and [QIconImage] mappers, keyers and fetchers to the app's Coil image loader. */
+    fun registerImageComponents(builder: ComponentRegistry.Builder) {
+        images.register(builder)
+        qicons.register(builder)
+    }
 
     /** Which image [image] shows (a banner, or an icon to draw on the card colour). */
     fun imageSource(image: AppImage): AppImageSource = images.source(image)

@@ -175,4 +175,6 @@ data class ItemOverride(
     val parentalLocked: Boolean = false,
     val launchCount: Int = 0,
     val lastLaunch: Long = 0L,
+    /** How a `.qicon` [iconUri] is shown, or null for the file's own look. */
+    val iconStyle: QIconStyle? = null,
 )

@@ -26,7 +26,7 @@ data class IconSetSource(val repo: String, val stylesPath: String)
  * display names of icon files. Plain Kotlin, so it is tested on the JVM.
  *
  * An icon set is a GitHub repository with one folder per style under a folder such as
- * `icons/styles/`, each holding PNG files named after the app they are for
+ * `icons/styles/`, each holding PNG or `.qicon` files named after the app they are for
  * (`icons/styles/glossy-cartoon/Netflix-Glossy.png`).
  */
 object IconSetNames {
@@ -65,8 +65,8 @@ object IconSetNames {
     /**
      * The style folder and file name of an archive entry that is an icon, or null. GitHub's
      * archives put everything under one top folder (`repo-tag/`), which is skipped; then come
-     * [stylesPath], the style folder and the file. Only PNG files directly inside a style folder
-     * count, and no name may climb out of its folder.
+     * [stylesPath], the style folder and the file. Only icon files ([isIconFile]) directly inside
+     * a style folder count, and no name may climb out of its folder.
      */
     fun styleEntry(entryName: String, stylesPath: String): Pair<String, String>? {
         val path = stylesPath.split('/').filter { it.isNotEmpty() }
@@ -74,9 +74,12 @@ object IconSetNames {
         if (parts.size != path.size + 3 || parts.subList(1, 1 + path.size) != path) return null
         val style = parts[path.size + 1]
         val file = parts[path.size + 2]
-        if (!safeName(style) || !safeName(file) || !file.endsWith(".png", ignoreCase = true)) return null
+        if (!safeName(style) || !safeName(file) || !isIconFile(file)) return null
         return style to file
     }
+
+    /** A PNG picture or a `.qicon` file. */
+    fun isIconFile(name: String): Boolean = name.endsWith(".png", ignoreCase = true) || name.endsWith(".qicon", ignoreCase = true)
 
     /** The added sources as stored: one per line, `owner/repo`, a tab, then the path. */
     fun encodeSources(sources: List<IconSetSource>): String =
@@ -108,7 +111,7 @@ object IconSetNames {
     private val SIZE_SUFFIX = Regex("""\s*-?\s*16x9$""", RegexOption.IGNORE_CASE)
 
     /**
-     * The display name of each icon file of one style: the file name without `.png`, without the
+     * The display name of each icon file of one style: the file name without its extension, without the
      * `-Suffix` most files of the style share (`-Glossy`, `-Metal`) and without a `16x9` note.
      */
     fun displayNames(fileNames: List<String>): Map<String, String> {
