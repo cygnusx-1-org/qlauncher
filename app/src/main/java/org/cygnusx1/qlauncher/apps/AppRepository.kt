@@ -218,24 +218,8 @@ class AppRepository internal constructor(
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 
-    /**
-     * The system settings, started directly in the system's own handler. Firing the generic
-     * `android.settings.SETTINGS` intent can end in a chooser that never shows on TV when a second
-     * app also answers it.
-     */
-    fun systemSettingsIntent(): Intent {
-        val generic = Intent(Settings.ACTION_SETTINGS)
-        val handlers = PmCompat.queryActivities(pm, generic).map {
-            SettingsHandler(
-                it.activityInfo.packageName,
-                it.activityInfo.name,
-                (it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
-            )
-        }
-        val pick = SettingsHandler.pick(handlers)
-        val intent = if (pick != null) Intent(generic).setClassName(pick.packageName, pick.className) else generic
-        return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
+    /** The system settings, started directly in the system's own handler ([SystemSettingsIntent]). */
+    fun systemSettingsIntent(): Intent = SystemSettingsIntent.build(pm)
 
     fun openSystemSettings(context: Context): Boolean = PmCompat.start(context, systemSettingsIntent())
 
@@ -299,4 +283,42 @@ data class SettingsHandler(val packageName: String, val className: String, val i
             return system.firstOrNull() ?: handlers.singleOrNull()
         }
     }
+}
+
+/**
+ * The intent that opens the system settings in the system's own handler. Firing the generic
+ * `android.settings.SETTINGS` intent can end in a chooser that never shows on TV when a second app
+ * also answers it.
+ *
+ * Fire OS answers the generic intent only with a compliance stand-in and the Amazon launcher's
+ * `SettingsActivity`, and both reach Settings by way of Amazon's home screen. Home on Fire sends
+ * that home screen straight back to QLauncher, so Settings never stays up. There, Fire OS's own
+ * Settings screen ([FIRE_OS_ACTION], from a system app) is started by name instead.
+ */
+internal object SystemSettingsIntent {
+    const val FIRE_OS_ACTION = "amazon.intent.action.MAINSETTINGS"
+    const val FIRE_OS_CATEGORY = "android.intent.category.MAINSETTINGS"
+
+    fun build(pm: PackageManager): Intent {
+        // Fire OS's filter has no DEFAULT category, so it is resolved here and started by name.
+        val fireOs = Intent(FIRE_OS_ACTION).addCategory(FIRE_OS_CATEGORY)
+        val fireOsPick = handlers(pm, fireOs).firstOrNull { it.isSystem }
+        val intent = if (fireOsPick != null) {
+            fireOs.setClassName(fireOsPick.packageName, fireOsPick.className)
+        } else {
+            val generic = Intent(Settings.ACTION_SETTINGS)
+            val pick = SettingsHandler.pick(handlers(pm, generic))
+            if (pick != null) Intent(generic).setClassName(pick.packageName, pick.className) else generic
+        }
+        return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    private fun handlers(pm: PackageManager, intent: Intent): List<SettingsHandler> =
+        PmCompat.queryActivities(pm, intent).map {
+            SettingsHandler(
+                it.activityInfo.packageName,
+                it.activityInfo.name,
+                (it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+            )
+        }
 }
