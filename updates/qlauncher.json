@@ -1,13 +1,19 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.2/QLauncher_0.1.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_armeabi-v7a.apk"
+    ]
+  },
+  "0.1.3": {
+    "versionCode": 1,
+    "changelog": [
+      "Added the .qicon icon format with Icon style presets, built-in icons, and a specification"
     ]
   },
   "0.1.2": {
