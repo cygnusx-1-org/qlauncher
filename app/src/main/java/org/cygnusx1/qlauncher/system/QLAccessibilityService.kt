@@ -15,7 +15,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
@@ -51,7 +50,8 @@ import org.cygnusx1.qlauncher.system.overlay.OverlayWindow
  * anywhere. Each feature is gated by its setting:
  *
  * - *Override current launcher* ([Keys.General.overrideHome]): when a stock launcher's HOME
- *   activity comes to the front, QLauncher is started instead. With *Enable button remapping*
+ *   activity comes to the front, or the stock launcher is already in front when the service
+ *   connects (after an update), QLauncher is started instead. With *Enable button remapping*
  *   the HOME key is taken too: one press opens QLauncher, two open Recents.
  * - *Display info on "Menu" double press* ([Keys.Remote.menuDoublePress]): Menu twice shows the
  *   hotkey help overlay; while it shows, UP/DOWN step display profiles and LEFT/RIGHT inputs.
@@ -89,8 +89,7 @@ class QLAccessibilityService : AccessibilityService() {
     private var filterSuspended = false
     private var filterResume: Cancellable? = null
 
-    /** The system apps' HOME activities, which the launcher override replaces. */
-    private var stockHomes: Set<ComponentName> = emptySet()
+    private var stockHomes = StockHomes.NONE
     private val activityCache = LruCache<String, Boolean>(256)
     private var lastForeground: String? = null
 
@@ -137,7 +136,7 @@ class QLAccessibilityService : AccessibilityService() {
             settings.settings.map { ServiceConfig.from(it) }.distinctUntilChanged().collect { apply(it, force = false) }
         }
 
-        refreshStockHomes()
+        refreshStockHomes(then = ::overrideStockLauncherInFront)
         ContextCompat.registerReceiver(
             this, packageReceiver,
             IntentFilter().apply {
@@ -379,7 +378,7 @@ class QLAccessibilityService : AccessibilityService() {
         system.accessibility.onForegroundPackage(pkg)
         if (pkg == packageName) return
 
-        if (config.overrideHome && ComponentName(pkg, cls) in stockHomes) {
+        if (config.overrideHome && ComponentName(pkg, cls) in stockHomes.activities) {
             openLauncher()
             return
         }
@@ -404,22 +403,49 @@ class QLAccessibilityService : AccessibilityService() {
         return result
     }
 
-    /**
-     * The stock launchers are found by resolving the HOME intent, never by name: every system
-     * app's HOME activity except QLauncher's. Third-party HOME apps (other launchers, launcher
-     * pickers) are left alone so the user can still open them.
-     */
-    private fun refreshStockHomes() {
+    /** Reads the stock HOME activities (see [StockHomes]), then runs [then]. */
+    private fun refreshStockHomes(then: () -> Unit = {}) {
         scope.launch {
             stockHomes = withContext(Dispatchers.IO) {
                 val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 @Suppress("DEPRECATION")
-                packageManager.queryIntentActivities(home, 0)
-                    .mapNotNull { it.activityInfo }
-                    .filter { it.packageName != packageName && it.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
-                    .mapTo(HashSet()) { ComponentName(it.packageName, it.name) }
+                StockHomes.from(packageManager.queryIntentActivities(home, 0), packageName)
+            }
+            then()
+        }
+    }
+
+    /**
+     * The override on connect. Updating QLauncher kills the service along with the app: the
+     * system brings up the stock launcher at once and binds the service again only seconds
+     * later, so the window event the override acts on is missed. A stock launcher already in
+     * front when the service connects is replaced the same way. Only the package of the active
+     * window can be read, so this goes by [StockHomes.launcher], the launcher the system falls
+     * back to.
+     */
+    private fun overrideStockLauncherInFront() {
+        // A boot autostart starts its app at the same moment, and QLauncher would land on top of
+        // it. The window event still replaces the stock launcher once that app is left.
+        if (system.autostart.source() != null && system.boot.isShortlyAfterBoot()) return
+        scope.launch {
+            repeat(FRONT_CHECK_ATTEMPTS) { attempt ->
+                if (attempt > 0) delay(FRONT_CHECK_RETRY_MILLIS)
+                if (!config.overrideHome) return@launch
+                val launcher = stockHomes.launcher ?: return@launch
+                // No active window yet: the stock launcher may still be coming up.
+                val front = withContext(Dispatchers.IO) { activeWindowPackage() } ?: return@repeat
+                if (front == launcher) openLauncher()
+                return@launch
             }
         }
+    }
+
+    /** The package of the active window. The node call blocks on that app: call off the main thread. */
+    private fun activeWindowPackage(): String? = try {
+        rootInActiveWindow?.packageName?.toString()
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Active window not readable", e)
+        null
     }
 
     private fun openLauncher() {
@@ -569,6 +595,8 @@ class QLAccessibilityService : AccessibilityService() {
         const val HELP_VISIBLE_MILLIS = 5_000L
         const val USER_ACTIVITY_PERIOD_MILLIS = 60_000L
         const val POWER_DIALOG_OK_DELAY_MILLIS = 700L
+        const val FRONT_CHECK_ATTEMPTS = 5
+        const val FRONT_CHECK_RETRY_MILLIS = 500L
         val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
     }
 }

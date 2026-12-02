@@ -326,7 +326,9 @@ class AppInstaller internal constructor(
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setSize(file.length())
             if (Build.VERSION.SDK_INT >= 26) setInstallReason(PackageManager.INSTALL_REASON_USER)
-            if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
+            // No package source: Android 13+ puts an app installed from a downloaded or local file
+            // under "restricted settings" again on every install, updates included, which stops its
+            // enabled accessibility service. Google TV has no screen to allow it again.
         }
         val sessionId = installer.createSession(params)
         try {
