@@ -8,11 +8,13 @@
  */
 package org.cygnusx1.qlauncher.apps.image
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Build
 import android.util.DisplayMetrics
 import androidx.core.graphics.drawable.toBitmap
@@ -20,15 +22,19 @@ import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.asImage
 import coil3.decode.DataSource
+import coil3.decode.ImageSource
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
+import coil3.fetch.SourceFetchResult
 import coil3.key.Keyer
 import coil3.map.Mapper
 import coil3.request.Options
 import coil3.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okio.Buffer
+import okio.FileSystem
 import org.cygnusx1.qlauncher.apps.AppKeys
 import org.cygnusx1.qlauncher.apps.AppRepository
 import org.cygnusx1.qlauncher.apps.ItemKind
@@ -126,6 +132,22 @@ class AppImages internal constructor(
         }
     }
 
+    /**
+     * The file behind what [image] shows, for reading the card's colour from the same bytes
+     * Projectivy reads: the custom picture (not a `.qicon`), else the icon pack's icon, else the
+     * app's banner or icon resource as a resource URI, which reads the file for this screen
+     * density as is (the card itself shows a larger copy). Null for anything else. Blocking.
+     */
+    fun colorSource(image: AppImage): Uri? = when (source(image)) {
+        AppImageSource.Custom -> overrides[image.itemKey]?.iconUri?.takeIf { !QIconFiles.isQIcon(it) }?.let(Uri::parse)
+        AppImageSource.IconPack -> AppKeys.component(image.itemKey)?.let { iconPacks.iconUriFor(it.packageName, it.className) }
+        AppImageSource.ActivityBanner, AppImageSource.AppBanner, AppImageSource.Icon ->
+            AppKeys.component(image.itemKey)?.let(::activityInfo)?.let { ai ->
+                appPictureResource(image.kind, ai.bannerResource, ai.iconResource).takeIf { it != 0 }?.let { resourceUri(ai.packageName, it) }
+            }
+        else -> null
+    }
+
     /** The memory-cache key: changes when the pack, the app version or the kind changes. */
     fun cacheKey(image: AppImage): String {
         val src = source(image)
@@ -195,6 +217,10 @@ class AppImages internal constructor(
 
     private inner class AppImageFetcher(private val data: AppImage) : Fetcher {
         override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
+            // An icon pack's animated picture goes to the decoders as its file, so it stays animated.
+            animatedPackIcon(data)?.let { bytes ->
+                return@withContext SourceFetchResult(ImageSource(Buffer().write(bytes), FileSystem.SYSTEM), ImageBytes.mimeType(bytes), DataSource.DISK)
+            }
             val (drawable, _) = load(data) ?: throw IllegalStateException("No image for ${data.itemKey}")
             ImageFetchResult(rasterize(drawable).asImage(), isSampled = false, dataSource = DataSource.DISK)
         }
@@ -202,6 +228,13 @@ class AppImages internal constructor(
 
     private inner class AppImageFetcherFactory : Fetcher.Factory<AppImage> {
         override fun create(data: AppImage, options: Options, imageLoader: ImageLoader): Fetcher = AppImageFetcher(data)
+    }
+
+    /** The icon pack's picture for [image] when it shows one and that picture is animated. */
+    private fun animatedPackIcon(image: AppImage): ByteArray? {
+        if (source(image) != AppImageSource.IconPack) return null
+        val cn = AppKeys.component(image.itemKey) ?: return null
+        return iconPacks.animatedIconBytes(cn.packageName, cn.className)
     }
 
     /** A bitmap copy, so Coil's memory cache can keep it; bounded to [MAX_SIDE] pixels. */
@@ -220,3 +253,14 @@ class AppImages internal constructor(
         const val DEFAULT_SIDE = 256
     }
 }
+
+/**
+ * The resource an app card's picture comes from: for a banner card the activity's banner (else
+ * the app's, which [bannerResource] already falls back to), else the icon; 0 when there is none.
+ */
+internal fun appPictureResource(kind: AppImage.Kind, bannerResource: Int, iconResource: Int): Int =
+    if (kind == AppImage.Kind.Banner && bannerResource != 0) bannerResource else iconResource
+
+/** `android.resource://<packageName>/<id>`: the resource's own file for this screen density, read as is. */
+fun resourceUri(packageName: String, id: Int): Uri =
+    Uri.Builder().scheme(ContentResolver.SCHEME_ANDROID_RESOURCE).authority(packageName).path(id.toString()).build()

@@ -179,7 +179,9 @@ fun ColorPickerPanel(
             add(PickerFocus.Luminance)
             add(PickerFocus.Opacity)
         }
-        if (allowDynamic) add(PickerFocus.Dynamic)
+        // Transparent has no colour to make dynamic: OK stores 0 whatever the switch says, so
+        // the switch goes away with the sliders instead of looking on and coming back off.
+        if (allowDynamic && !transparent) add(PickerFocus.Dynamic)
         add(PickerFocus.Cancel)
         add(PickerFocus.Ok)
     }
@@ -306,7 +308,7 @@ fun ColorPickerPanel(
                 focused = focus == PickerFocus.Opacity,
             )
         }
-        if (allowDynamic) {
+        if (allowDynamic && !transparent) {
             // Full panel width like the slider rows, with the text inset 16 dp so it lines up
             // with their labels; a rounded clip here would cut into the first and last lines.
             Box(

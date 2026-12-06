@@ -8,17 +8,18 @@
  */
 package org.cygnusx1.qlauncher.ui.home
 
+import android.graphics.drawable.Animatable as DrawableAnimatable
 import android.util.Log
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,20 +32,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,17 +56,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.palette.graphics.Palette
 import androidx.tv.material3.Text
+import coil3.BitmapImage
+import coil3.DrawableImage
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import coil3.toBitmap
+import coil3.gif.repeatCount
+import coil3.request.ImageRequest
+import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.settings.Settings
 import org.cygnusx1.qlauncher.ui.theme.DynamicPalette
 import org.cygnusx1.qlauncher.ui.theme.MaterialIcon
 import org.cygnusx1.qlauncher.ui.theme.QPalette
 import org.cygnusx1.qlauncher.ui.theme.QTheme
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Everything about how cards look, resolved once per settings change. */
 @Immutable
@@ -88,6 +97,8 @@ data class CardStyle(
     val programZoom: Boolean,
     /** 0 Never, 1 Always, 2 When no background media is playing. */
     val playPreview: Int = 1,
+    /** *Animated icons loop limit*: plays of an animated picture per focus, 0 for no limit. */
+    val loopLimit: Int = 0,
 ) {
     companion object {
         fun from(s: Settings, palette: DynamicPalette, accent: Color): CardStyle {
@@ -102,7 +113,7 @@ data class CardStyle(
                 zoom = HomeGeometry.ZOOM.getOrElse(s[Keys.Focus.scale]) { 1.3f },
                 effect = s[Keys.Focus.effect],
                 animation = s[Keys.Focus.animation],
-                glowSize = (s[Keys.Focus.glowSize] / 2f).dp,
+                glowSize = s[Keys.Focus.glowSize].dp,
                 glowColor = if (glowStored == 0) null else palette.resolve(glowStored, accent),
                 override = s[Keys.Focus.colorOverride],
                 focusedBackground = palette.resolve(s[Keys.Focus.background], bg),
@@ -112,6 +123,7 @@ data class CardStyle(
                 showBadge = s[Keys.Program.showBadge],
                 programZoom = s[Keys.Program.zoomOnFocus],
                 playPreview = s[Keys.Program.playPreview],
+                loopLimit = s[Keys.Cards.loopLimit],
             )
         }
     }
@@ -138,10 +150,19 @@ fun HomeCard(
 ) {
     val zoomTarget = if (focused && (item.kind != CardKind.Program || style.programZoom)) style.zoom else 1f
     val scale by animateFloatAsState(zoomTarget, tween(if (animate) 150 else 0), label = "zoom")
-    var dominant by remember(item.key) { mutableStateOf<Color?>(null) }
+    // The card's own colour, read from its picture; null until it is known.
+    var cardColor by remember(item.key) { mutableStateOf<Color?>(null) }
+    // Whether the card's picture may let the card show through: null until it is known.
+    var imageHasAlpha by remember(item.key) { mutableStateOf<Boolean?>(null) }
+    val density = LocalDensity.current
+    // The card's shape as a whole-number ratio of its pixel size (16:9 and 1:1 cards both give 1),
+    // which is what the picture's own ratio is compared with.
+    val cardWPx = with(density) { width.roundToPx() }
+    val cardHPx = with(density) { height.roundToPx() }
+    val cardRatio = if (cardHPx != 0) (cardWPx / cardHPx).toFloat() else 0f
     val baseBg = when {
         focused && style.override == 2 -> style.focusedBackground
-        focused && style.override == 1 -> style.iconTint ?: dominant ?: style.background
+        focused && style.override == 1 -> style.iconTint ?: cardColor ?: style.background
         else -> style.background
     }
     val animatedBg by animateColorAsState(baseBg, tween(if (animate) 1000 else 0), label = "cardBg")
@@ -149,50 +170,69 @@ fun HomeCard(
     // straight on the wallpaper, focused or not, from its first frame: never faded out from the
     // card colour a slot showed before.
     val bg = if (item.transparentImage) Color.Transparent else animatedBg
+    val targetBg = if (item.transparentImage) Color.Transparent else baseBg
     val radius = height * style.corner / 2
     val shape = RoundedCornerShape(radius)
 
-    // Glow / drop shadow.
-    val glowBase = style.glowColor ?: dominant ?: QTheme.colors.accent
-    val transition = rememberInfiniteTransition(label = "glow")
-    val pulse by transition.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(
-            tween(
-                when (style.animation) {
-                    2 -> 2000
-                    else -> 1000
-                },
-                easing = when (style.animation) {
-                    1 -> Easing(OvershootInterpolator(4f))
-                    2 -> Easing(DecelerateInterpolator())
-                    3 -> Easing(DecelerateInterpolator())
-                    4 -> Easing(AccelerateInterpolator())
-                    else -> Easing { it }
-                },
-            ),
-            RepeatMode.Reverse,
-        ),
-        label = "glowPhase",
-    )
-    val animating = focused && style.effect == 2 && style.animation != 0 && animate
-    val elevation: Dp = when {
-        !focused || style.effect == 0 -> 0.dp
-        style.effect == 1 -> 5.dp
-        else -> {
-            val base = maxOf(style.glowSize, 4.dp)
-            if (animating && (style.animation == 1 || style.animation == 2)) base + 15.dp * pulse else base
+    // Focus effect: the card's own elevation shadow. With *Glow* the ambient shadow (the halo
+    // all around the card) is drawn in the glow colour and the spot shadow (cast down from the
+    // light above the screen) stays the usual faint dark one; *Drop shadow* is both dark ones.
+    // The theme raises the shadow alphas to full, so these colours' alphas are what shows.
+    val glowBase = style.glowColor ?: cardColor ?: QTheme.colors.accent
+    val hasAlpha = imageHasAlpha
+    // How the platform sees the card as a shadow caster: 0 casts nothing (a see-through picture
+    // on a fully transparent card), 1 is solid. Always solid otherwise, even for a see-through
+    // card: below 1 the platform paints the whole shadow under the card too, which fills a
+    // transparent icon's card with the glow colour.
+    val outlineAlpha = when {
+        hasAlpha == null -> 0f
+        hasAlpha && bg.toArgb() == 0 && targetBg.toArgb() == 0 -> 0f
+        else -> 1f
+    }
+    // A see-through picture on a card background below alpha 200 is a see-through card: it casts
+    // no dark shadow, and its background is not painted, so the picture sits straight on the
+    // wallpaper instead of in a faintly tinted box. The background colour still shapes the glow.
+    val seeThrough = hasAlpha == true && targetBg.alpha < 200f / 255f
+    val darkShadows = !seeThrough
+    val paintedBg = if (seeThrough) Color.Transparent else bg
+    // No shadow behind an icon set's icon: with no card, the shadow of the card's box shows
+    // through it. The zoom and the title still mark the focused card.
+    val effectShown = focused && style.effect != 0 && outlineAlpha > 0f && !item.transparentImage
+    val ambient = when {
+        style.effect == 2 -> glowBase
+        darkShadows -> AMBIENT_SHADOW
+        else -> Color.Transparent
+    }
+    val spot = if (darkShadows) SPOT_SHADOW else Color.Transparent
+    // Elevations in whole pixels: the glow size (at least 4 dp) for Glow, 5 dp for Drop shadow.
+    val basePx = with(density) { (if (style.effect == 2) maxOf(style.glowSize, 4.dp) else 5.dp).toPx().toInt() }
+    val pulseTargetPx = with(density) { 15.dp.toPx().toInt() }
+
+    // The glow animation starts 300 ms after the card gains focus, from its start, and runs back
+    // and forth until focus leaves. Pulse and Breath move the elevation from the glow size
+    // towards 15 dp (Pulse overshoots); Fade takes the glow colour to transparent, Shine to white.
+    val animating = effectShown && style.effect == 2 && style.animation != 0 && animate && glowBase.alpha > 0f
+    val phase = remember { Animatable(0f) }
+    LaunchedEffect(animating, style.animation) {
+        phase.snapTo(0f)
+        if (animating) {
+            phase.animateTo(
+                1f,
+                infiniteRepeatable(
+                    tween(
+                        if (style.animation == 2) 2000 else 1000,
+                        easing = when (style.animation) {
+                            1 -> Easing(OvershootInterpolator(4f))
+                            4 -> Easing(AccelerateInterpolator())
+                            else -> Easing(DecelerateInterpolator())
+                        },
+                    ),
+                    RepeatMode.Reverse,
+                    StartOffset(GLOW_START_DELAY_MS),
+                ),
+            )
         }
     }
-    val shadowColor = when {
-        style.effect == 1 -> Color.Black
-        animating && style.animation == 3 -> lerp(glowBase, Color.Transparent, pulse)
-        animating && style.animation == 4 -> lerp(glowBase, Color.White, pulse)
-        else -> glowBase
-    }
-    // No glow behind an icon set's icon: with no card, the shadow of the card's box shows
-    // through it. The zoom and the title still mark the focused card.
-    val drawShadow = elevation > 0.dp && !item.transparentImage && !(style.effect == 1 && bg.alpha < 200f / 255f)
 
     Box(
         modifier
@@ -202,12 +242,42 @@ fun HomeCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .then(if (drawShadow) Modifier.shadow(elevation, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor) else Modifier)
+            .then(
+                if (effectShown) {
+                    // Read in the draw phase only, so the animation never recomposes the card.
+                    Modifier.graphicsLayer {
+                        val f = phase.value
+                        shadowElevation = if (animating && (style.animation == 1 || style.animation == 2)) {
+                            // Half-pixel steps, as the elevation moves.
+                            basePx + ((pulseTargetPx - basePx) * f * 2f).roundToInt() / 2f
+                        } else {
+                            basePx.toFloat()
+                        }
+                        ambientShadowColor = when {
+                            animating && style.animation == 3 -> CardColors.lerpArgb(ambient, Color.Transparent, f)
+                            animating && style.animation == 4 -> CardColors.lerpArgb(ambient, Color.White, f)
+                            else -> ambient
+                        }
+                        spotShadowColor = spot
+                        this.shape = shape
+                        clip = false
+                        // The layer's alpha is the shadow outline's alpha.
+                        alpha = outlineAlpha
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .clip(shape)
-            .background(bg)
+            .background(paintedBg)
             .testTag("card_" + item.key),
     ) {
-        CardContent(item, focused, style) { c -> if (dominant == null) dominant = c }
+        CardContent(
+            item, focused, style, cardWPx, cardHPx, cardRatio,
+            play = focused && animate,
+            onCardColor = { c -> cardColor = c },
+            onImageAlpha = { a -> imageHasAlpha = a },
+        )
         val preview = item.program?.previewVideoUri
         if (focused && animate && preview != null && (style.playPreview == 1 || (style.playPreview == 2 && !mediaPlaying))) {
             PreviewVideo(preview, Modifier.fillMaxSize())
@@ -218,7 +288,18 @@ fun HomeCard(
 }
 
 @Composable
-private fun CardContent(item: CardItem, focused: Boolean, style: CardStyle, onDominant: (Color) -> Unit) {
+private fun CardContent(
+    item: CardItem,
+    focused: Boolean,
+    style: CardStyle,
+    cardWPx: Int,
+    cardHPx: Int,
+    cardRatio: Float,
+    /** Whether an animated picture plays: the card has focus and cards animate here. */
+    play: Boolean,
+    onCardColor: (Color) -> Unit,
+    onImageAlpha: (Boolean) -> Unit,
+) {
     val tint = if (focused && style.override == 2) style.focusedTint else style.iconTint
     // A program whose poster cannot be loaded tries its thumbnail, then shows its title.
     val fallbacks = remember(item.image, item.program) {
@@ -226,6 +307,22 @@ private fun CardContent(item: CardItem, focused: Boolean, style: CardStyle, onDo
     }
     var attempt by remember(fallbacks) { mutableIntStateOf(0) }
     val model = fallbacks.getOrNull(attempt)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // An animated picture (WebP, GIF, APNG) plays only while its card has focus, as in
+    // Projectivy: from its first frame on each focus, as many times as *Animated icons loop
+    // limit* allows (0: no limit), and it stops where it is when focus leaves.
+    val request = remember(model, style.loopLimit, context) {
+        model?.let { ImageRequest.Builder(context).data(it).repeatCount(if (style.loopLimit > 0) style.loopLimit - 1 else -1).build() }
+    }
+    var animation by remember(model) { mutableStateOf<DrawableAnimatable?>(null) }
+    LaunchedEffect(animation, play) {
+        val a = animation ?: return@LaunchedEffect
+        a.stop()
+        if (play) a.start()
+    }
+    // A drawn icon or a title is not a picture: the card shows through around it.
+    if (model == null) SideEffect { onImageAlpha(true) }
     when {
         model != null -> {
             // Banners, posters and artwork fill the card. The user's own picture is shown whole
@@ -239,7 +336,7 @@ private fun CardContent(item: CardItem, focused: Boolean, style: CardStyle, onDo
             }
             val inset = !fill && item.kind != CardKind.TvApp
             AsyncImage(
-                model = model,
+                model = request,
                 contentDescription = item.title,
                 contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
                 colorFilter = tint?.takeIf { !item.qicon }?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
@@ -252,12 +349,14 @@ private fun CardContent(item: CardItem, focused: Boolean, style: CardStyle, onDo
                         attempt++
                     }
                     if (s is AsyncImagePainter.State.Success) {
-                        runCatching {
-                            val bmp = s.result.image.toBitmap(64, 36)
-                            Palette.from(bmp).maximumColorCount(8).generate { p ->
-                                p?.dominantSwatch?.rgb?.let { onDominant(Color(it)) }
-                            }
-                        }
+                        // See-through when it is not a plain bitmap, when the bitmap has an alpha
+                        // channel, or when its shape differs from the card's by more than 0.1.
+                        val image = s.result.image
+                        val bitmap = (image as? BitmapImage)?.bitmap
+                        val imageRatio = if (bitmap != null && bitmap.height != 0) bitmap.width.toFloat() / bitmap.height else 0f
+                        onImageAlpha(bitmap == null || bitmap.hasAlpha() || abs(imageRatio - cardRatio) > 0.1f)
+                        animation = (image as? DrawableImage)?.drawable as? DrawableAnimatable
+                        scope.launch { CardColors.read(context, model, image, cardWPx, cardHPx)?.let(onCardColor) }
                     }
                 },
             )
@@ -323,3 +422,11 @@ private fun androidx.compose.foundation.layout.BoxScope.ProgramExtras(item: Card
 fun Color.argb(): Int = toArgb()
 
 private const val TAG = "QLCard"
+
+/** The focus effect's dark shadows: the ambient one around the card and the spot one cast down. */
+private val AMBIENT_SHADOW = Color(0x26000000)
+private val SPOT_SHADOW = Color(0x4C000000)
+
+/** How long a newly focused card waits before its glow animation starts. */
+private const val GLOW_START_DELAY_MS = 300
+

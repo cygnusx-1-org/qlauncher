@@ -2,5 +2,10 @@
 <resources>
     <style name="Theme.QLauncher" parent="Base.Theme.QLauncher">
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <!-- Full-strength shadows: the focused card's glow is its ambient shadow drawn in the
+             glow colour, and the platform defaults (about 4% ambient, 19% spot) leave almost
+             nothing of it. Card shadows set their own colours, which carry the real alpha. -->
+        <item name="android:ambientShadowAlpha">0.999</item>
+        <item name="android:spotShadowAlpha">0.999</item>
     </style>
 </resources>

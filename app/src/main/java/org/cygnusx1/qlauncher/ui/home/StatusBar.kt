@@ -8,6 +8,7 @@
  */
 package org.cygnusx1.qlauncher.ui.home
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -91,20 +93,24 @@ fun BoxScope.StatusBar(
             .graphicsLayer { this.alpha = shown }
             .testTag("status_bar"),
         content = {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { this.alpha = alpha }) {
+            // The icons container colour is one pill behind all the buttons, its ends round over
+            // the first and last button. It only paints: the buttons sit where they always did.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .graphicsLayer { this.alpha = alpha }
+                    .background(container ?: Color.Transparent, RoundedCornerShape(percent = 50)),
+            ) {
                 info.buttons.forEach { b ->
                     val isFocused = focused && b == focusedButton
+                    // The focused button is a light disc with a dark icon, drawn over the
+                    // container pill, so it shows whatever colour that is; both fade in 200 ms.
+                    val focusFill by animateColorAsState(if (isFocused) FOCUSED_BUTTON_FILL else Color.Transparent, tween(200), label = "statusFocusFill")
+                    val tint by animateColorAsState(if (isFocused) FOCUSED_BUTTON_ICON else iconColor, tween(200), label = "statusFocusTint")
                     Box(
                         Modifier
                             .size(buttonSize)
-                            .background(
-                                when {
-                                    isFocused -> container ?: Color.White.copy(alpha = 0.25f)
-                                    container != null -> container
-                                    else -> Color.Transparent
-                                },
-                                CircleShape,
-                            )
+                            .background(focusFill, CircleShape)
                             .testTag("status_" + b.name.lowercase()),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -114,7 +120,7 @@ fun BoxScope.StatusBar(
                             StatusButton.Notifications -> "notifications"
                             StatusButton.Settings -> "settings"
                         }
-                        MaterialIcon(icon, size = rp(56f * scale), tint = iconColor)
+                        MaterialIcon(icon, size = rp(56f * scale), tint = tint)
                         if (b == StatusButton.Notifications && info.notificationCount > 0) {
                             // The count in a small accent badge on the bell's top-right corner.
                             Box(
@@ -169,3 +175,9 @@ fun BoxScope.StatusBar(
         }
     }
 }
+
+/** The focused status bar button: a light, half-transparent disc. */
+private val FOCUSED_BUTTON_FILL = Color(0x77FEFEFE)
+
+/** The focused status bar button's icon: dark on the light disc. */
+private val FOCUSED_BUTTON_ICON = Color(0x99000000)

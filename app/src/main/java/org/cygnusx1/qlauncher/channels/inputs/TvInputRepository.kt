@@ -46,6 +46,8 @@ data class TvInput(
     val isPassthrough: Boolean,
     val packageName: String,
     val parentId: String? = null,
+    /** The input's own label, before any custom one: what [TvInputs.slotted] matches on. */
+    val ownLabel: String = label,
 ) {
     val key: String get() = ItemKeys.input(id)
 
@@ -61,11 +63,27 @@ object TvInputs {
     /** A custom label wins when it is not blank. */
     fun label(custom: CharSequence?, own: CharSequence?): String =
         custom?.toString()?.takeIf { it.isNotBlank() } ?: own?.toString().orEmpty()
+
+    /** The Inputs category's slots, in order. */
+    private val SLOTS = listOf("HDMI1", "HDMI2", "HDMI3", "HDMI4", "AV1")
+
+    /**
+     * The inputs the Inputs category offers, as in Projectivy: for each of HDMI 1 to 4 and AV in
+     * that order, the first hardware input whose id or own label (spaces removed, case ignored)
+     * names it. An input that names none of them, such as a Fire TV's "ARC" audio-return input
+     * (`…/ARCInputService/HW1`), is not offered.
+     */
+    fun slotted(inputs: List<TvInput>): List<TvInput> = SLOTS.mapNotNull { slot ->
+        inputs.firstOrNull { input ->
+            val id = input.id.uppercase()
+            id.contains("HW") && (id.contains(slot) || input.ownLabel.replace(" ", "").uppercase().contains(slot))
+        }
+    }.distinct()
 }
 
 /**
  * TV inputs. Available when the device has
- * `android.software.live_tv`. [inputs] are the passthrough inputs (the *Inputs* category);
+ * `android.software.live_tv`. [inputs] are the passthrough inputs that fill the *Inputs* category's slots;
  * [liveSources] are the non-hidden tuner inputs that apps register (the *Live TV* category).
  *
  * A [TvInputManager.TvInputCallback] keeps both lists current for the life of the process.
@@ -86,7 +104,7 @@ class TvInputRepository internal constructor(
 
     private val lists = MutableStateFlow(Lists(emptyList(), emptyList()))
 
-    /** Passthrough inputs (HDMI 1–4, AV, ...): the Inputs category. */
+    /** The passthrough inputs in the Inputs category's slots (HDMI 1–4, AV): see [TvInputs.slotted]. */
     val inputs: StateFlow<List<TvInput>> = lists.map { it.passthrough }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** Non-hidden tuner inputs that apps register: the Live TV category. */
@@ -128,7 +146,7 @@ class TvInputRepository internal constructor(
                     tuners += info.toInput()
                 }
             }
-            lists.value = Lists(passthrough, tuners)
+            lists.value = Lists(TvInputs.slotted(passthrough), tuners)
         }
     }
 
@@ -139,6 +157,7 @@ class TvInputRepository internal constructor(
         isPassthrough = isPassthroughInput,
         packageName = serviceInfo?.packageName.orEmpty(),
         parentId = parentId,
+        ownLabel = runCatching { loadLabel(context) }.getOrNull()?.toString().orEmpty(),
     )
 
     operator fun get(itemKey: String): TvInput? = byKey.value[itemKey]

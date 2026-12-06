@@ -42,6 +42,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.cygnusx1.qlauncher.apps.PackageEvent
 import org.cygnusx1.qlauncher.apps.PmCompat
+import org.cygnusx1.qlauncher.apps.image.ImageBytes
+import org.cygnusx1.qlauncher.apps.image.resourceUri
 import org.cygnusx1.qlauncher.apps.qicon.QIconArchive
 import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
 import org.cygnusx1.qlauncher.apps.qicon.QIconFormat
@@ -120,6 +122,33 @@ class IconPackRepository internal constructor(
         val filter = selected.value ?: return null
         val name = filter.drawableFor(packageName, className) ?: return null
         return drawable(filter.packPackage, name)
+    }
+
+    /**
+     * The selected pack's icon for an activity as a resource URI
+     * (`android.resource://<pack>/<id>`), which reads the pack's own file for this screen
+     * density, unscaled; null when the pack has none. Call off the main thread.
+     */
+    fun iconUriFor(packageName: String, className: String): Uri? {
+        val filter = selected.value ?: return null
+        val name = filter.drawableFor(packageName, className) ?: return null
+        val res = resourcesOf(filter.packPackage) ?: return null
+        @Suppress("DiscouragedApi")
+        var id = res.getIdentifier(name, "drawable", filter.packPackage)
+        @Suppress("DiscouragedApi")
+        if (id == 0) id = res.getIdentifier(name, "mipmap", filter.packPackage)
+        return if (id == 0) null else resourceUri(filter.packPackage, id)
+    }
+
+    /**
+     * The selected pack's icon for an activity as its file's bytes when that file is an animated
+     * picture (WebP, GIF or APNG), so it can be decoded as an animation; null otherwise. Call off
+     * the main thread.
+     */
+    fun animatedIconBytes(packageName: String, className: String): ByteArray? {
+        val uri = iconUriFor(packageName, className) ?: return null
+        val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: return null
+        return bytes.takeIf(ImageBytes::isAnimated)
     }
 
     /** True when the selected pack has an icon for this activity (or its package). */
@@ -236,12 +265,25 @@ class IconPackRepository internal constructor(
 
     // --- A single icon from a pack's picker ----------------------------------------------------
 
-    /** Stores the icon a pack's picker returned as the custom icon of [itemKey]. */
+    /**
+     * Stores the icon a pack's picker returned as the custom icon of [itemKey]. The picture's own
+     * bytes are kept when the pack points at them (a resource, or a file link like Glow
+     * Reflections returns), so an animated WebP, GIF or APNG stays animated; a bare bitmap is
+     * stored as a PNG.
+     */
     suspend fun savePickedIcon(itemKey: String, result: Intent?): Boolean = withContext(Dispatchers.IO) {
-        val bitmap = result?.let(::bitmapFrom) ?: return@withContext false
-        val uri = storeIcon(itemKey, bitmap) ?: return@withContext false
+        val picked = result?.let(::pictureFrom) ?: return@withContext false
+        val uri = when (picked) {
+            is Picked.Bytes -> storeIcon(itemKey, OWN_PREFIX, picked.extension) { file -> file.writeBytes(picked.bytes) }
+            is Picked.Image -> storeIcon(itemKey, picked.bitmap)
+        } ?: return@withContext false
         overrides.update(itemKey) { it.copy(iconUri = uri, iconStyle = null) }
         true
+    }
+
+    private sealed interface Picked {
+        class Bytes(val bytes: ByteArray, val extension: String) : Picked
+        class Image(val bitmap: Bitmap) : Picked
     }
 
     /**
@@ -257,21 +299,36 @@ class IconPackRepository internal constructor(
     /** Removes [itemKey]'s custom icon, deleting our copy of it. */
     fun resetIcon(itemKey: String) = setIcon(itemKey, null)
 
-    // The ADW picker protocol still returns the legacy shortcut-icon extra.
+    /**
+     * The picture a pack's picker returned, looked for in Projectivy's order: the shortcut-icon
+     * resource (the ADW protocol's), the `icon` bitmap, then a stream or data link.
+     */
     @Suppress("DEPRECATION")
-    private fun bitmapFrom(data: Intent): Bitmap? {
-        IntentCompat.getParcelableExtra(data, "icon", Bitmap::class.java)?.let { return it }
-        val res = IntentCompat.getParcelableExtra(data, Intent.EXTRA_SHORTCUT_ICON_RESOURCE, Intent.ShortcutIconResource::class.java)
-            ?: return null
+    private fun pictureFrom(data: Intent): Picked? {
+        IntentCompat.getParcelableExtra(data, Intent.EXTRA_SHORTCUT_ICON_RESOURCE, Intent.ShortcutIconResource::class.java)?.let { res ->
+            resourcePicture(res)?.let { return it }
+        }
+        IntentCompat.getParcelableExtra(data, "icon", Bitmap::class.java)?.let { return Picked.Image(it) }
+        val link = IntentCompat.getParcelableExtra(data, Intent.EXTRA_STREAM, Uri::class.java) ?: data.data ?: return null
+        return runCatching { context.contentResolver.openInputStream(link)?.use { it.readBytes() } }
+            .onFailure { Log.w(TAG, "Cannot read the picked icon $link", it) }
+            .getOrNull()?.let(::bytesPicture)
+    }
+
+    /** A pack resource: its own file when that is a picture, else the drawable drawn to a bitmap. */
+    private fun resourcePicture(res: Intent.ShortcutIconResource): Picked? {
         val r = resourcesOf(res.packageName) ?: return null
         @Suppress("DiscouragedApi")
         val id = r.getIdentifier(res.resourceName, null, null)
         if (id == 0) return null
+        runCatching { r.openRawResource(id).use { it.readBytes() } }.getOrNull()?.let(::bytesPicture)?.let { return it }
         val d = runCatching { ResourcesCompat.getDrawable(r, id, null) }.getOrNull() ?: return null
         val w = d.intrinsicWidth.takeIf { it > 0 } ?: 256
         val h = d.intrinsicHeight.takeIf { it > 0 } ?: 256
-        return d.toBitmap(w, h)
+        return Picked.Image(d.toBitmap(w, h))
     }
+
+    private fun bytesPicture(bytes: ByteArray): Picked? = ImageBytes.extension(bytes)?.let { Picked.Bytes(bytes, it) }
 
     /**
      * Stores a copy of [source] (an icon set's PNG or `.qicon` file) as the custom icon of
