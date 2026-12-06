@@ -1,13 +1,22 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.3/QLauncher_0.1.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_armeabi-v7a.apk"
+    ]
+  },
+  "0.1.4": {
+    "versionCode": 1,
+    "changelog": [
+      "Added a Projectivy-style icon pack grid to Change icon",
+      "Implemented \"Glow\" effect is bugged #3",
+      "Fixed when i import my projectivy backup file,he status bar icons do not glow when highglighted anymore #4",
+      "Fixed Glow color's Prefer dynamic color toggle doesn't stick #6"
     ]
   },
   "0.1.3": {
