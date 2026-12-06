@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">사진에서</string>
     <string name="menu_icon_other_location">다른 위치…</string>
     <string name="menu_icon_builtin">기본 제공 아이콘</string>
+    <string name="menu_icon_open_pack">아이콘 팩 열기</string>
     <string name="menu_icon_no_pictures">사진을 찾을 수 없습니다. Pictures 또는 Download에 복사하거나 USB 드라이브를 연결하세요.</string>
     <string name="menu_icon_reset">재설정</string>
     <string name="menu_crop">채우도록 자르기</string>

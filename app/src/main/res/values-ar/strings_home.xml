@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">من صورة</string>
     <string name="menu_icon_other_location">موقع آخر…</string>
     <string name="menu_icon_builtin">أيقونات مدمجة</string>
+    <string name="menu_icon_open_pack">فتح حزمة الأيقونات</string>
     <string name="menu_icon_no_pictures">لم يُعثر على صور. انسخ بعضها إلى Pictures أو Download، أو وصّل محرك USB.</string>
     <string name="menu_icon_reset">إعادة الضبط</string>
     <string name="menu_crop">اقتصاص لملء المساحة</string>

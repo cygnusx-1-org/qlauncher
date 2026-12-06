@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Iš nuotraukos</string>
     <string name="menu_icon_other_location">Kita vieta…</string>
     <string name="menu_icon_builtin">Integruotos piktogramos</string>
+    <string name="menu_icon_open_pack">Atidaryti piktogramų paketą</string>
     <string name="menu_icon_no_pictures">Nuotraukų nerasta. Nukopijuokite jų į aplanką Pictures arba Download arba prijunkite USB atmintinę.</string>
     <string name="menu_icon_reset">Atkurti</string>
     <string name="menu_crop">Apkirpti, kad užpildytų</string>

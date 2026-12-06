@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Fra bilde</string>
     <string name="menu_icon_other_location">Annen plassering…</string>
     <string name="menu_icon_builtin">Innebygde ikoner</string>
+    <string name="menu_icon_open_pack">Åpne ikonpakke</string>
     <string name="menu_icon_no_pictures">Fant ingen bilder. Kopier noen til Pictures eller Download, eller koble til en USB-stasjon.</string>
     <string name="menu_icon_reset">Tilbakestill</string>
     <string name="menu_crop">Beskjær for å fylle</string>

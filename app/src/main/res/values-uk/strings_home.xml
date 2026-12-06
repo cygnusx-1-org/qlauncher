@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Із зображення</string>
     <string name="menu_icon_other_location">Інше розташування…</string>
     <string name="menu_icon_builtin">Вбудовані значки</string>
+    <string name="menu_icon_open_pack">Відкрити набір значків</string>
     <string name="menu_icon_no_pictures">Зображень не знайдено. Скопіюйте їх у папку Pictures або Download чи під’єднайте USB-накопичувач.</string>
     <string name="menu_icon_reset">Скинути</string>
     <string name="menu_crop">Заповнити з обрізанням</string>

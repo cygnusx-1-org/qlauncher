@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Из слике</string>
     <string name="menu_icon_other_location">Друга локација…</string>
     <string name="menu_icon_builtin">Уграђене иконе</string>
+    <string name="menu_icon_open_pack">Отвори пакет икона</string>
     <string name="menu_icon_no_pictures">Није пронађена ниједна слика. Копирајте неке у Pictures или Download или прикључите USB диск.</string>
     <string name="menu_icon_reset">Ресетуј</string>
     <string name="menu_crop">Опсеци да попуни</string>

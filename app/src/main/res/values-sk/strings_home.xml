@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Z obrázka</string>
     <string name="menu_icon_other_location">Iné umiestnenie…</string>
     <string name="menu_icon_builtin">Vstavané ikony</string>
+    <string name="menu_icon_open_pack">Otvoriť balík ikon</string>
     <string name="menu_icon_no_pictures">Nenašli sa žiadne obrázky. Skopírujte nejaké do priečinka Pictures alebo Download, alebo pripojte disk USB.</string>
     <string name="menu_icon_reset">Obnoviť</string>
     <string name="menu_crop">Orezať a vyplniť</string>

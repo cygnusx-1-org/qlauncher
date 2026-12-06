@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">სურათიდან</string>
     <string name="menu_icon_other_location">სხვა მდებარეობა…</string>
     <string name="menu_icon_builtin">ჩაშენებული ხატულები</string>
+    <string name="menu_icon_open_pack">ხატულების ნაკრების გახსნა</string>
     <string name="menu_icon_no_pictures">სურათები ვერ მოიძებნა. დააკოპირეთ რამდენიმე Pictures-ში ან Download-ში, ან შეაერთეთ USB დისკი.</string>
     <string name="menu_icon_reset">გადაყენება</string>
     <string name="menu_crop">ამოჭრა შესავსებად</string>

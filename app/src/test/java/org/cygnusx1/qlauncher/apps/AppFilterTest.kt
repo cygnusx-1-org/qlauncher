@@ -101,4 +101,40 @@ class AppFilterTest {
     fun anEmptyFileGivesAnEmptyMap() {
         assertEquals(0, parse("<resources/>").size)
     }
+
+    private fun names(xml: String = sample): Set<String> {
+        val parser = Xml.newPullParser()
+        parser.setInput(StringReader(xml))
+        val b = AppFilterParser.Builder()
+        AppFilterParser.parse(parser, b)
+        return b.drawableNames
+    }
+
+    @Test
+    fun theGridListsEveryDrawableOnceAlsoThoseTheMapLeavesOut() {
+        // Repeated components, a malformed one and a missing one still name icons of the pack.
+        assertEquals(
+            listOf("abcnews", "disneyplus", "disneyplus_alt", "relative", "duplicate_ignored", "broken", "nocomponent"),
+            names().toList(),
+        )
+        assertEquals(emptySet<String>(), names("<resources/>"))
+    }
+
+    @Test
+    fun theGridIsInProjectivysOrder() {
+        // Plain string order, as Projectivy lists Projectivy Icon Pack: upper case first, `_` before letters.
+        val names = listOf("ace_stream", "abciview", "a_and_e", "abc_news", "a_8k_player_vip", "Kinopoisk", "a_1_pix_media", "a_9xtream", "abc_news")
+        assertEquals(
+            listOf("Kinopoisk", "a_1_pix_media", "a_8k_player_vip", "a_9xtream", "a_and_e", "abc_news", "abciview", "ace_stream"),
+            AppFilterParser.pickerOrder(names, null),
+        )
+    }
+
+    @Test
+    fun theCardsOwnIconComesFirst() {
+        val names = listOf("b", "a", "c")
+        assertEquals(listOf("c", "a", "b"), AppFilterParser.pickerOrder(names, "c"))
+        // An icon the list does not have is not added.
+        assertEquals(listOf("a", "b", "c"), AppFilterParser.pickerOrder(names, "zz"))
+    }
 }

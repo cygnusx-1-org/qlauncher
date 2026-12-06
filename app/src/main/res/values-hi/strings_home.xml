@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">तस्वीर से</string>
     <string name="menu_icon_other_location">दूसरी जगह…</string>
     <string name="menu_icon_builtin">बिल्ट-इन आइकॉन</string>
+    <string name="menu_icon_open_pack">आइकॉन पैक खोलें</string>
     <string name="menu_icon_no_pictures">कोई तस्वीर नहीं मिली। कुछ तस्वीरें Pictures या Download में कॉपी करें, या USB ड्राइव लगाएं।</string>
     <string name="menu_icon_reset">रीसेट करें</string>
     <string name="menu_crop">काटकर भरें</string>

@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Şəkildən</string>
     <string name="menu_icon_other_location">Başqa yer…</string>
     <string name="menu_icon_builtin">Daxili ikonalar</string>
+    <string name="menu_icon_open_pack">İkona paketini aç</string>
     <string name="menu_icon_no_pictures">Şəkil tapılmadı. Bir neçəsini Pictures və ya Download qovluğuna kopyalayın, yaxud USB disk qoşun.</string>
     <string name="menu_icon_reset">Sıfırla</string>
     <string name="menu_crop">Doldurmaq üçün kəs</string>

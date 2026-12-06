@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Dari gambar</string>
     <string name="menu_icon_other_location">Lokasi lain…</string>
     <string name="menu_icon_builtin">Ikon bawaan</string>
+    <string name="menu_icon_open_pack">Buka paket ikon</string>
     <string name="menu_icon_no_pictures">Gambar tidak ditemukan. Salin beberapa ke Pictures atau Download, atau colokkan drive USB.</string>
     <string name="menu_icon_reset">Setel ulang</string>
     <string name="menu_crop">Pangkas hingga penuh</string>

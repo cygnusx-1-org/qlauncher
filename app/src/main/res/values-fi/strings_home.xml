@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Kuvasta</string>
     <string name="menu_icon_other_location">Muu sijainti…</string>
     <string name="menu_icon_builtin">Sisäänrakennetut kuvakkeet</string>
+    <string name="menu_icon_open_pack">Avaa kuvakepaketti</string>
     <string name="menu_icon_no_pictures">Kuvia ei löytynyt. Kopioi niitä Pictures- tai Download-kansioon tai liitä USB-asema.</string>
     <string name="menu_icon_reset">Palauta</string>
     <string name="menu_crop">Rajaa täyttämään</string>

@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">De uma imagem</string>
     <string name="menu_icon_other_location">Outro local…</string>
     <string name="menu_icon_builtin">Ícones integrados</string>
+    <string name="menu_icon_open_pack">Abrir pacote de ícones</string>
     <string name="menu_icon_no_pictures">Nenhuma imagem encontrada. Copie algumas para Pictures ou Download, ou conecte um pen drive.</string>
     <string name="menu_icon_reset">Redefinir</string>
     <string name="menu_crop">Cortar para preencher</string>

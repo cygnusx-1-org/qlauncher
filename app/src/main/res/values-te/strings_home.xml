@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">చిత్రం నుండి</string>
     <string name="menu_icon_other_location">ఇతర లొకేషన్…</string>
     <string name="menu_icon_builtin">అంతర్నిర్మిత ఐకాన్‌లు</string>
+    <string name="menu_icon_open_pack">ఐకాన్ ప్యాక్‌ను తెరవండి</string>
     <string name="menu_icon_no_pictures">చిత్రాలు ఏవీ కనుగొనబడలేదు. కొన్నింటిని Pictures లేదా Downloadకు కాపీ చేయండి, లేదా USB డ్రైవ్‌ను ప్లగ్ ఇన్ చేయండి.</string>
     <string name="menu_icon_reset">రీసెట్ చేయండి</string>
     <string name="menu_crop">నిండేలా కత్తిరించండి</string>
