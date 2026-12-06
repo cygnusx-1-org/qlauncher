@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">จากรูปภาพ</string>
     <string name="menu_icon_other_location">ตำแหน่งอื่น…</string>
     <string name="menu_icon_builtin">ไอคอนในตัว</string>
+    <string name="menu_icon_open_pack">เปิดแพ็กไอคอน</string>
     <string name="menu_icon_no_pictures">ไม่พบรูปภาพ คัดลอกรูปภาพไปที่ Pictures หรือ Download หรือเสียบไดรฟ์ USB</string>
     <string name="menu_icon_reset">รีเซ็ต</string>
     <string name="menu_crop">ครอบตัดให้เต็ม</string>

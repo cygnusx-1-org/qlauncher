@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Նկարից</string>
     <string name="menu_icon_other_location">Այլ վայր…</string>
     <string name="menu_icon_builtin">Ներկառուցված պատկերակներ</string>
+    <string name="menu_icon_open_pack">Բացել պատկերակների փաթեթը</string>
     <string name="menu_icon_no_pictures">Նկարներ չեն գտնվել։ Պատճենեք մի քանիսը Pictures կամ Download թղթապանակ կամ միացրեք USB կրիչ։</string>
     <string name="menu_icon_reset">Վերակայել</string>
     <string name="menu_crop">Կտրել և լցնել</string>

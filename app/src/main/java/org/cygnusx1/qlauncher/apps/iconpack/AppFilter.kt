@@ -60,17 +60,38 @@ class AppFilter(
 object AppFilterParser {
     class Builder {
         private val map = LinkedHashMap<String, String>()
+        private val names = LinkedHashSet<String>()
 
         val isEmpty: Boolean get() = map.isEmpty()
 
+        /**
+         * Every drawable the file names, once each, in file order: the pack's icons as the *Change
+         * icon* grid lists them. This is all of them, also those of a malformed or repeated
+         * component, which the map leaves out.
+         */
+        val drawableNames: Set<String> get() = names
+
         /** Adds one entry; malformed ones are skipped and the first mapping of a component wins. */
         fun add(component: String?, drawable: String?) {
-            val key = component?.let(AppKeys::appFilterComponent) ?: return
             val name = drawable?.trim()?.takeIf { it.isNotEmpty() } ?: return
+            names.add(name)
+            val key = component?.let(AppKeys::appFilterComponent) ?: return
             map.putIfAbsent(key, name)
         }
 
         fun build(packPackage: String, versionCode: Long) = AppFilter(packPackage, versionCode, LinkedHashMap(map))
+    }
+
+    /**
+     * The order of a pack's icons in the *Change icon* grid: [first] (the icon the pack gives the
+     * card's app, when it has one), then the rest in plain string order, which is Projectivy's: an
+     * upper-case name such as `Kinopoisk` comes before `a_1_pix_media`, and `abc_news` before
+     * `abciview`.
+     */
+    fun pickerOrder(names: Collection<String>, first: String?): List<String> {
+        val sorted = names.distinct().sorted()
+        if (first == null || first !in sorted) return sorted
+        return listOf(first) + sorted.filter { it != first }
     }
 
     /** Reads every `item` element of [parser] into [into]; other elements (calendar, scale, ...) are ignored. */

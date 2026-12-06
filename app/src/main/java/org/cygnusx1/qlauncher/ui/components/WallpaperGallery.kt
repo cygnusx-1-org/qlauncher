@@ -61,6 +61,15 @@ import org.cygnusx1.qlauncher.ui.theme.QTheme
 /** A wallpaper as the gallery shows it. */
 data class GalleryItem(val model: Any?, val title: String)
 
+/** A button over the gallery's filter field, such as an icon pack's *Open icon pack*. */
+data class GalleryAction(val label: String, val onClick: () -> Unit)
+
+/** [WallpaperGallery]'s focus on the filter field. */
+private const val FOCUS_FILTER = -1
+
+/** [WallpaperGallery]'s focus on its [GalleryAction] button. */
+private const val FOCUS_ACTION = -2
+
 /**
  * *Show wallpapers*: a "Filter…" field, then a two-column grid of 256x144 px thumbnails with the
  * title over the bottom; the focused one has a white glow. OK shows that wallpaper at once.
@@ -73,11 +82,15 @@ fun WallpaperGallery(
     title: String? = null,
     /** How a picture sits in its 16:9 thumbnail: cut to fill it, or (icons) shown whole. */
     contentScale: ContentScale = ContentScale.Crop,
+    /** A button above the filter field, or none. */
+    action: GalleryAction? = null,
+    /** Whether each thumbnail has its title over the bottom; the filter matches titles either way. */
+    showTitles: Boolean = true,
 ) {
     var filter by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
-    /** -1 = the filter field. */
-    var focus by remember { mutableIntStateOf(if (items.isEmpty()) -1 else 0) }
+    /** A thumbnail's index in `shown`, [FOCUS_FILTER] or [FOCUS_ACTION]. */
+    var focus by remember { mutableIntStateOf(if (items.isEmpty()) FOCUS_FILTER else 0) }
     val shown = items.withIndex().filter { filter.isBlank() || it.value.title.contains(filter, ignoreCase = true) }
     if (focus >= shown.size) focus = shown.size - 1
     val fr = remember { FocusRequester() }
@@ -94,12 +107,29 @@ fun WallpaperGallery(
                 if (editing) return@onKeyEvent false
                 val down = e.type == KeyEventType.KeyDown
                 when (e.key) {
-                    Key.DirectionUp -> if (down) focus = if (focus < 2) -1 else focus - 2
-                    Key.DirectionDown -> if (down) focus = if (focus < 0) (if (shown.isEmpty()) -1 else 0) else (focus + 2).coerceAtMost(shown.size - 1)
+                    Key.DirectionUp -> if (down) {
+                        focus = when {
+                            focus == FOCUS_FILTER && action != null -> FOCUS_ACTION
+                            focus < 0 -> focus
+                            focus < 2 -> FOCUS_FILTER
+                            else -> focus - 2
+                        }
+                    }
+                    Key.DirectionDown -> if (down) {
+                        focus = when (focus) {
+                            FOCUS_ACTION -> FOCUS_FILTER
+                            FOCUS_FILTER -> if (shown.isEmpty()) FOCUS_FILTER else 0
+                            else -> (focus + 2).coerceAtMost(shown.size - 1)
+                        }
+                    }
                     Key.DirectionLeft -> if (down && focus > 0 && focus % 2 == 1) focus -= 1
                     Key.DirectionRight -> if (down && focus >= 0 && focus % 2 == 0 && focus + 1 < shown.size) focus += 1
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> if (e.type == KeyEventType.KeyUp) {
-                        if (focus < 0) editing = true else shown.getOrNull(focus)?.let { onPick(it.index) }
+                        when (focus) {
+                            FOCUS_ACTION -> action?.onClick?.invoke()
+                            FOCUS_FILTER -> editing = true
+                            else -> shown.getOrNull(focus)?.let { onPick(it.index) }
+                        }
                     }
                     Key.Back, Key.Escape -> if (e.type == KeyEventType.KeyUp) onBack()
                     else -> return@onKeyEvent false
@@ -111,19 +141,35 @@ fun WallpaperGallery(
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(title ?: stringResource(R.string.settings_wallpaper), color = QTheme.colors.accent, style = QTheme.type.panelTitle, modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 12.dp))
+            // The same pill as the filter field below it, with its label centred.
+            if (action != null) {
+                Box(
+                    Modifier
+                        .padding(bottom = 12.dp)
+                        .fillMaxWidth()
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = if (focus == FOCUS_ACTION) 0.25f else 0.1f))
+                        .padding(horizontal = 16.dp)
+                        .testTag("gallery_action"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(action.label, color = Color.White, style = QTheme.type.panelRow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(36.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = if (focus < 0) 0.25f else 0.1f))
+                    .background(Color.White.copy(alpha = if (focus == FOCUS_FILTER) 0.25f else 0.1f))
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (filter.isEmpty() && !editing) Text(stringResource(R.string.gallery_filter), color = Color.White.copy(alpha = 0.6f), style = QTheme.type.panelRow)
                 BasicTextField(
                     value = filter,
-                    onValueChange = { filter = it; focus = -1 },
+                    onValueChange = { filter = it; focus = FOCUS_FILTER },
                     singleLine = true,
                     textStyle = QTheme.type.panelRow.copy(color = Color.White),
                     cursorBrush = SolidColor(QTheme.colors.accent),
@@ -163,14 +209,16 @@ fun WallpaperGallery(
                                     .testTag("gallery_$i"),
                             ) {
                                 AsyncImage(item.value.model, item.value.title, contentScale = contentScale, modifier = Modifier.size(128.dp, 72.dp))
-                                Box(
-                                    Modifier
-                                        .align(Alignment.BottomStart)
-                                        .fillMaxWidth()
-                                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
-                                        .padding(horizontal = 6.dp, vertical = 3.dp),
-                                ) {
-                                    Text(item.value.title, color = Color.White, style = QTheme.type.badge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (showTitles) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.BottomStart)
+                                            .fillMaxWidth()
+                                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                                    ) {
+                                        Text(item.value.title, color = Color.White, style = QTheme.type.badge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
                                 }
                             }
                         }

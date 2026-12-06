@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Från bild</string>
     <string name="menu_icon_other_location">Annan plats…</string>
     <string name="menu_icon_builtin">Inbyggda ikoner</string>
+    <string name="menu_icon_open_pack">Öppna ikonpaket</string>
     <string name="menu_icon_no_pictures">Inga bilder hittades. Kopiera några till Pictures eller Download, eller anslut ett USB-minne.</string>
     <string name="menu_icon_reset">Återställ</string>
     <string name="menu_crop">Beskär för att fylla</string>

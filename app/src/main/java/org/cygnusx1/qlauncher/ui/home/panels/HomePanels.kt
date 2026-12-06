@@ -72,6 +72,7 @@ import org.cygnusx1.qlauncher.ui.theme.QTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import org.cygnusx1.qlauncher.ui.components.WallpaperGallery
+import org.cygnusx1.qlauncher.ui.components.GalleryAction
 import org.cygnusx1.qlauncher.ui.components.GalleryItem
 import kotlin.math.roundToInt
 
@@ -96,6 +97,9 @@ sealed interface PanelSpec {
 
     /** *Change icon › <icon set style>*: the style's icons, those matching the item first. */
     data class SetIcons(val icons: List<org.cygnusx1.qlauncher.apps.iconpack.IconSetIcon>, val itemKey: String) : PanelSpec
+
+    /** *Change icon › <icon pack>*: the pack's icons, the one it gives the item first, as Projectivy shows them. */
+    data class PackIcons(val pack: String, val icons: List<org.cygnusx1.qlauncher.apps.iconpack.PackIcon>, val itemKey: String) : PanelSpec
 
     /** *Icon style*: the presets and choices of a card's `.qicon` icon. */
     data class IconStyle(val itemKey: String) : PanelSpec
@@ -220,6 +224,24 @@ fun HomePanelHost(stack: SnapshotStateList<PanelSpec>, controller: HomeControlle
             title = stringResource(R.string.menu_change_icon),
             // Some icons are not 16:9 (YouTube is 3:2): show them whole, as the card will.
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        )
+        // Projectivy's icon-pack picker: Open icon pack, Filter…, and the icons with no names under them.
+        is PanelSpec.PackIcons -> WallpaperGallery(
+            items = spec.icons.map { GalleryItem("android.resource://${spec.pack}/${it.resId}", it.name) },
+            onPick = { i ->
+                spec.icons.getOrNull(i)?.let { controller.applyPackIcon(spec.itemKey, spec.pack, it) }
+                nav.pop()
+                nav.pop()
+            },
+            onBack = { nav.pop() },
+            title = stringResource(R.string.menu_change_icon),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            action = GalleryAction(stringResource(R.string.menu_icon_open_pack)) {
+                actions.pickIconFromPack(spec.pack, spec.itemKey)
+                nav.pop()
+                nav.pop()
+            },
+            showTitles = false,
         )
         else -> key(spec) {
             val built = panelContent(spec, controller, actions, nav)
@@ -506,8 +528,16 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
                     if (spec.itemKey != null) {
                         actions.iconPacks().forEach { (pkg, label) ->
                             add(PanelRow.Item("pack_$pkg", label, icon = "apps", onClick = {
-                                actions.pickIconFromPack(pkg, spec.itemKey)
-                                nav.pop()
+                                controller.loadPackIcons(pkg, spec.itemKey) { icons ->
+                                    if (!nav.isTop(spec)) return@loadPackIcons
+                                    if (icons.isNotEmpty()) {
+                                        nav.push(PanelSpec.PackIcons(pkg, icons, spec.itemKey))
+                                    } else {
+                                        // A pack with no appfilter to list its icons: its own picker, as before.
+                                        actions.pickIconFromPack(pkg, spec.itemKey)
+                                        nav.pop()
+                                    }
+                                }
                             }))
                         }
                         // The downloaded icon set's style (Cards › Icon set).
@@ -561,7 +591,7 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
             iconStylePanel(spec, qicon, inputs, controller, nav, resources.configuration.locales[0], ::s)
         }
 
-        is PanelSpec.CategoryColor, is PanelSpec.Rename, is PanelSpec.Pictures, is PanelSpec.SetIcons, is PanelSpec.IconStyleColor -> Built(emptyList())
+        is PanelSpec.CategoryColor, is PanelSpec.Rename, is PanelSpec.Pictures, is PanelSpec.SetIcons, is PanelSpec.PackIcons, is PanelSpec.IconStyleColor -> Built(emptyList())
     }
 }
 

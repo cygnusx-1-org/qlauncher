@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Iz slike</string>
     <string name="menu_icon_other_location">Druga lokacija…</string>
     <string name="menu_icon_builtin">Vgrajene ikone</string>
+    <string name="menu_icon_open_pack">Odpri paket ikon</string>
     <string name="menu_icon_no_pictures">Ni najdenih slik. Kopiraj jih v mapo Pictures ali Download ali priključi pogon USB.</string>
     <string name="menu_icon_reset">Ponastavi</string>
     <string name="menu_crop">Obreži za zapolnitev</string>

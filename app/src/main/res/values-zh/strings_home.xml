@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">从图片中选择</string>
     <string name="menu_icon_other_location">其他位置…</string>
     <string name="menu_icon_builtin">内置图标</string>
+    <string name="menu_icon_open_pack">打开图标包</string>
     <string name="menu_icon_no_pictures">未找到图片。请将图片复制到 Pictures 或 Download 文件夹，或插入 U 盘。</string>
     <string name="menu_icon_reset">重置</string>
     <string name="menu_crop">裁剪以填满</string>

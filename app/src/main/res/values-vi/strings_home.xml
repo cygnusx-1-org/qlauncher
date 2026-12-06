@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Từ ảnh</string>
     <string name="menu_icon_other_location">Vị trí khác…</string>
     <string name="menu_icon_builtin">Biểu tượng có sẵn</string>
+    <string name="menu_icon_open_pack">Mở gói biểu tượng</string>
     <string name="menu_icon_no_pictures">Không tìm thấy ảnh nào. Hãy sao chép ảnh vào Pictures hoặc Download, hoặc cắm ổ USB.</string>
     <string name="menu_icon_reset">Đặt lại</string>
     <string name="menu_crop">Cắt để lấp đầy</string>

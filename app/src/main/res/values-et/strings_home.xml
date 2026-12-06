@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Pildist</string>
     <string name="menu_icon_other_location">Muu asukoht…</string>
     <string name="menu_icon_builtin">Sisseehitatud ikoonid</string>
+    <string name="menu_icon_open_pack">Ava ikoonipakett</string>
     <string name="menu_icon_no_pictures">Pilte ei leitud. Kopeeri mõned kausta Pictures või Download või ühenda USB-mäluseade.</string>
     <string name="menu_icon_reset">Lähtesta</string>
     <string name="menu_crop">Kärbi täitmiseks</string>

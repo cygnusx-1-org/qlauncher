@@ -9,6 +9,7 @@
 package org.cygnusx1.qlauncher.apps.iconpack
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,6 +18,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.util.Log
+import android.util.TypedValue
 import android.util.Xml
 import androidx.core.net.toUri
 import androidx.activity.result.contract.ActivityResultContract
@@ -65,9 +67,13 @@ data class IconPack(
     val hasLeanbackActivity: Boolean,
 )
 
+/** One icon of a pack in the *Change icon* grid: its drawable [name] and resource id in the pack. */
+data class PackIcon(val name: String, val resId: Int)
+
 /**
  * Icon packs: discovery, `appfilter.xml` maps (cached in the cache directory per pack and
- * version), drawables, and single icons picked with the pack's own picker.
+ * version), drawables, and single icons picked with the pack's own picker or from our grid of its
+ * icons.
  *
  * The selected pack is `Keys.Cards.iconPack` (a package name, empty for none).
  */
@@ -133,10 +139,7 @@ class IconPackRepository internal constructor(
         val filter = selected.value ?: return null
         val name = filter.drawableFor(packageName, className) ?: return null
         val res = resourcesOf(filter.packPackage) ?: return null
-        @Suppress("DiscouragedApi")
-        var id = res.getIdentifier(name, "drawable", filter.packPackage)
-        @Suppress("DiscouragedApi")
-        if (id == 0) id = res.getIdentifier(name, "mipmap", filter.packPackage)
+        val id = resourceId(res, filter.packPackage, name)
         return if (id == 0) null else resourceUri(filter.packPackage, id)
     }
 
@@ -155,13 +158,10 @@ class IconPackRepository internal constructor(
     fun hasIconFor(packageName: String, className: String): Boolean =
         selected.value?.drawableFor(packageName, className) != null
 
-    /** A drawable of [packPackage] by name, from `drawable` or else `mipmap`. */
+    /** A drawable of [packPackage] by name ([resourceId]). */
     fun drawable(packPackage: String, name: String): Drawable? {
         val res = resourcesOf(packPackage) ?: return null
-        @Suppress("DiscouragedApi")
-        var id = res.getIdentifier(name, "drawable", packPackage)
-        @Suppress("DiscouragedApi")
-        if (id == 0) id = res.getIdentifier(name, "mipmap", packPackage)
+        val id = resourceId(res, packPackage, name)
         if (id == 0) return null
         return try {
             ResourcesCompat.getDrawable(res, id, null)
@@ -171,6 +171,37 @@ class IconPackRepository internal constructor(
             Log.w(TAG, "Cannot load $name from $packPackage", e)
             null
         }
+    }
+
+    /**
+     * The id of [packPackage]'s icon [name], a `drawable` or else a `mipmap`, or 0 when it has none.
+     * The name is tried lower-cased too: resource names are, but an appfilter may not spell them
+     * so (Projectivy Icon Pack's `Kinopoisk` is the drawable `kinopoisk`).
+     */
+    @Suppress("DiscouragedApi")
+    private fun resourceId(res: Resources, packPackage: String, name: String): Int {
+        for (n in listOf(name, name.lowercase()).distinct()) {
+            for (type in ICON_TYPES) {
+                val id = res.getIdentifier(n, type, packPackage)
+                if (id != 0) return id
+            }
+        }
+        return 0
+    }
+
+    /**
+     * The icons of [packPackage] for the *Change icon* grid, in [AppFilterParser.pickerOrder]:
+     * every drawable its appfilter names, the one it gives the activity [component] first. Names
+     * the pack has no drawable for are left out. Call off the main thread.
+     */
+    fun pickerIcons(packPackage: String, component: ComponentName?): List<PackIcon> {
+        val res = resourcesOf(packPackage) ?: return emptyList()
+        val builder = read(packPackage) ?: return emptyList()
+        val first = component?.let { builder.build(packPackage, 0).drawableFor(it.packageName, it.className) }
+        return AppFilterParser.pickerOrder(builder.drawableNames, first)
+            .mapNotNull { name -> resourceId(res, packPackage, name).takeIf { it != 0 }?.let { PackIcon(name, it) } }
+            // `Kinopoisk` and `kinopoisk` are one drawable: list it once.
+            .distinctBy { it.resId }
     }
 
     /** The parsed map of [pack], from the cache when it is current. */
@@ -199,11 +230,14 @@ class IconPackRepository internal constructor(
         }.onFailure { Log.w(TAG, "Cannot cache ${pack.packageName}", it) }
     }
 
-    private fun parse(pack: IconPack): AppFilter? {
+    private fun parse(pack: IconPack): AppFilter? = read(pack.packageName)?.build(pack.packageName, pack.versionCode)
+
+    /** Reads [pkg]'s `xml/appfilter` resource, else its `assets/appfilter.xml`; null when [pkg] is gone. */
+    private fun read(pkg: String): AppFilterParser.Builder? {
         val builder = AppFilterParser.Builder()
-        val res = resourcesOf(pack.packageName) ?: return null
+        val res = resourcesOf(pkg) ?: return null
         @Suppress("DiscouragedApi")
-        val id = res.getIdentifier("appfilter", "xml", pack.packageName)
+        val id = res.getIdentifier("appfilter", "xml", pkg)
         if (id != 0) {
             runCatching {
                 val parser = res.getXml(id)
@@ -212,18 +246,18 @@ class IconPackRepository internal constructor(
                 } finally {
                     parser.close()
                 }
-            }.onFailure { Log.w(TAG, "Bad appfilter resource in ${pack.packageName}", it) }
+            }.onFailure { Log.w(TAG, "Bad appfilter resource in $pkg", it) }
         }
         if (builder.isEmpty) {
             runCatching {
-                context.createPackageContext(pack.packageName, 0).assets.open("appfilter.xml").use { stream ->
+                context.createPackageContext(pkg, 0).assets.open("appfilter.xml").use { stream ->
                     val parser = Xml.newPullParser()
                     parser.setInput(stream, null)
                     AppFilterParser.parse(parser, builder)
                 }
             }
         }
-        return builder.build(pack.packageName, pack.versionCode)
+        return builder
     }
 
     private fun resourcesOf(pkg: String): Resources? = resources[pkg] ?: try {
@@ -263,7 +297,7 @@ class IconPackRepository internal constructor(
         )
     }
 
-    // --- A single icon from a pack's picker ----------------------------------------------------
+    // --- A single icon from a pack: its picker, or our grid of its icons -----------------------
 
     /**
      * Stores the icon a pack's picker returned as the custom icon of [itemKey]. The picture's own
@@ -273,12 +307,44 @@ class IconPackRepository internal constructor(
      */
     suspend fun savePickedIcon(itemKey: String, result: Intent?): Boolean = withContext(Dispatchers.IO) {
         val picked = result?.let(::pictureFrom) ?: return@withContext false
-        val uri = when (picked) {
+        when (picked) {
             is Picked.Bytes -> storeIcon(itemKey, OWN_PREFIX, picked.extension) { file -> file.writeBytes(picked.bytes) }
-            is Picked.Image -> storeIcon(itemKey, picked.bitmap)
-        } ?: return@withContext false
+                ?.let { uri -> setStored(itemKey, uri) } ?: false
+            is Picked.Image -> saveIcon(itemKey, picked.bitmap)
+        }
+    }
+
+    /**
+     * Stores [packPackage]'s icon [name] (picked in the *Change icon* grid) as the custom icon of
+     * [itemKey]. A picture file is copied as it is, so an animated WebP (Glow Reflections') keeps
+     * playing on the card, as in Projectivy; a drawable made in XML is drawn to a PNG.
+     */
+    suspend fun savePackIcon(itemKey: String, packPackage: String, name: String): Boolean = withContext(Dispatchers.IO) {
+        copyPackIcon(itemKey, packPackage, name)?.let { uri -> return@withContext setStored(itemKey, uri) }
+        val bitmap = drawable(packPackage, name)?.let(::bitmapOf) ?: return@withContext false
+        saveIcon(itemKey, bitmap)
+    }
+
+    /** Our copy of [packPackage]'s icon [name] when it is a picture file, by URI; null for an XML drawable or one that cannot be read. */
+    private fun copyPackIcon(itemKey: String, packPackage: String, name: String): String? {
+        val res = resourcesOf(packPackage) ?: return null
+        val id = resourceId(res, packPackage, name).takeIf { it != 0 } ?: return null
+        val path = runCatching { TypedValue().also { res.getValue(id, it, true) }.string?.toString() }.getOrNull() ?: return null
+        val extension = path.substringAfterLast('.', "").lowercase().takeIf { it in PICTURE_EXTENSIONS } ?: return null
+        return storeIcon(itemKey, OWN_PREFIX, extension) { file ->
+            res.openRawResource(id).use { input -> file.outputStream().use { input.copyTo(it) } }
+        }
+    }
+
+    private fun saveIcon(itemKey: String, bitmap: Bitmap): Boolean {
+        val uri = storeIcon(itemKey, bitmap) ?: return false
+        return setStored(itemKey, uri)
+    }
+
+    /** Makes [uri], a new file of ours, [itemKey]'s custom icon. */
+    private fun setStored(itemKey: String, uri: String): Boolean {
         overrides.update(itemKey) { it.copy(iconUri = uri, iconStyle = null) }
-        true
+        return true
     }
 
     private sealed interface Picked {
@@ -323,9 +389,14 @@ class IconPackRepository internal constructor(
         if (id == 0) return null
         runCatching { r.openRawResource(id).use { it.readBytes() } }.getOrNull()?.let(::bytesPicture)?.let { return it }
         val d = runCatching { ResourcesCompat.getDrawable(r, id, null) }.getOrNull() ?: return null
+        return Picked.Image(bitmapOf(d))
+    }
+
+    /** [d] drawn at its own size (256 px for a side it has none of). */
+    private fun bitmapOf(d: Drawable): Bitmap {
         val w = d.intrinsicWidth.takeIf { it > 0 } ?: 256
         val h = d.intrinsicHeight.takeIf { it > 0 } ?: 256
-        return Picked.Image(d.toBitmap(w, h))
+        return d.toBitmap(w, h)
     }
 
     private fun bytesPicture(bytes: ByteArray): Picked? = ImageBytes.extension(bytes)?.let { Picked.Bytes(bytes, it) }
@@ -396,6 +467,12 @@ class IconPackRepository internal constructor(
         /** The ADW icon-pack action: packs answer it, and it starts a pack's own icon picker. */
         const val ACTION_PICK_ICON = "org.adw.launcher.icons.ACTION_PICK_ICON"
         private const val TAG = "QLIconPacks"
+
+        /** Where a pack's icon is looked for by name, in this order. */
+        private val ICON_TYPES = listOf("drawable", "mipmap")
+
+        /** A pack's icon files that are copied whole when picked; anything else (XML) is drawn. */
+        private val PICTURE_EXTENSIONS = setOf("png", "webp", "jpg", "jpeg", "gif")
 
         /** Our copies of icons picked from a pack. */
         private const val OWN_PREFIX = "app_"

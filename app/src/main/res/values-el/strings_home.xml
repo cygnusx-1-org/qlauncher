@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">Από εικόνα</string>
     <string name="menu_icon_other_location">Άλλη τοποθεσία…</string>
     <string name="menu_icon_builtin">Ενσωματωμένα εικονίδια</string>
+    <string name="menu_icon_open_pack">Άνοιγμα πακέτου εικονιδίων</string>
     <string name="menu_icon_no_pictures">Δεν βρέθηκαν εικόνες. Αντιγράψτε μερικές στους φακέλους Pictures ή Download ή συνδέστε μια μονάδα USB.</string>
     <string name="menu_icon_reset">Επαναφορά</string>
     <string name="menu_crop">Περικοπή για γέμισμα</string>

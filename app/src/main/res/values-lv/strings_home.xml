@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">No attēla</string>
     <string name="menu_icon_other_location">Cita atrašanās vieta…</string>
     <string name="menu_icon_builtin">Iebūvētās ikonas</string>
+    <string name="menu_icon_open_pack">Atvērt ikonu komplektu</string>
     <string name="menu_icon_no_pictures">Netika atrasts neviens attēls. Iekopējiet dažus mapē Pictures vai Download vai pievienojiet USB disku.</string>
     <string name="menu_icon_reset">Atiestatīt</string>
     <string name="menu_crop">Apgriezt, lai aizpildītu</string>

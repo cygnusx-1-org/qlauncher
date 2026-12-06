@@ -68,6 +68,7 @@
     <string name="menu_icon_from_picture">از تصویر</string>
     <string name="menu_icon_other_location">مکان دیگر…</string>
     <string name="menu_icon_builtin">نمادهای داخلی</string>
+    <string name="menu_icon_open_pack">باز کردن بسته نماد</string>
     <string name="menu_icon_no_pictures">هیچ تصویری پیدا نشد. چند تصویر در Pictures یا Download کپی کنید، یا یک درایو USB وصل کنید.</string>
     <string name="menu_icon_reset">بازنشانی</string>
     <string name="menu_crop">برش برای پر کردن</string>

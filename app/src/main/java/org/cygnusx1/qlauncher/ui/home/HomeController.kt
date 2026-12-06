@@ -30,8 +30,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.cygnusx1.qlauncher.AppContainer
+import org.cygnusx1.qlauncher.apps.AppKeys
 import org.cygnusx1.qlauncher.apps.iconpack.IconSetIcon
 import org.cygnusx1.qlauncher.apps.iconpack.IconSetNames
+import org.cygnusx1.qlauncher.apps.iconpack.PackIcon
 import org.cygnusx1.qlauncher.apps.qicon.QIconArchive
 import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
 import org.cygnusx1.qlauncher.apps.qicon.QIconSpec
@@ -266,6 +268,22 @@ class HomeController(
             val icons = container.apps.bundledQIcons.iconsFor(title)
             withContext(Dispatchers.Main) { onLoaded(icons) }
         }
+    }
+
+    /**
+     * Icon pack [pack]'s icons for *Change icon › <pack>*, the one it gives [key]'s app first;
+     * [onLoaded] runs on the main thread, with none when the pack has no appfilter to list them.
+     */
+    fun loadPackIcons(pack: String, key: String, onLoaded: (List<PackIcon>) -> Unit) {
+        container.scope.launch {
+            val icons = withContext(Dispatchers.IO) { container.apps.iconPacks.pickerIcons(pack, AppKeys.component(key)) }
+            withContext(Dispatchers.Main) { onLoaded(icons) }
+        }
+    }
+
+    /** Puts [icon] of icon pack [pack] on [key]'s card. */
+    fun applyPackIcon(key: String, pack: String, icon: PackIcon) {
+        container.scope.launch { container.apps.iconPacks.savePackIcon(key, pack, icon.name) }
     }
 
     /** Puts [icon] (of the icon set, or a built-in one) on [key]'s card. */
