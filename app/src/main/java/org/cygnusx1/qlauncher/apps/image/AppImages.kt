@@ -38,6 +38,7 @@ import okio.FileSystem
 import org.cygnusx1.qlauncher.apps.AppKeys
 import org.cygnusx1.qlauncher.apps.AppRepository
 import org.cygnusx1.qlauncher.apps.ItemKind
+import org.cygnusx1.qlauncher.apps.iconpack.AppFilter
 import org.cygnusx1.qlauncher.apps.iconpack.IconPackRepository
 import org.cygnusx1.qlauncher.apps.qicon.QIconFiles
 import org.cygnusx1.qlauncher.apps.qicon.QIconImage
@@ -62,6 +63,11 @@ data class AppImage(
     val customUri: String? = null,
     /** How a `.qicon` [customUri] is shown (`ItemOverride.iconStyle`); like [customUri], only part of the model. */
     val customStyle: QIconStyle? = null,
+    /**
+     * The icon pack ([AppFilter.id]) that draws this item, null when none does; like [customUri],
+     * only part of the model, so the card shows the new picture when *Cards › Icon pack* changes.
+     */
+    val iconPack: String? = null,
 ) {
     enum class Kind {
         /** 16:9: the activity banner, else the app banner, else the icon. */
@@ -152,7 +158,7 @@ class AppImages internal constructor(
     fun cacheKey(image: AppImage): String {
         val src = source(image)
         val extra = when (src) {
-            AppImageSource.IconPack -> iconPacks.selected.value?.let { "${it.packPackage}@${it.versionCode}" }.orEmpty()
+            AppImageSource.IconPack -> iconPacks.selected.value?.id.orEmpty()
             AppImageSource.ShortcutIcon -> shortcuts.pinnedByKey.value[image.itemKey]?.iconPath.orEmpty()
             else -> apps[image.itemKey]?.lastUpdateTime?.toString().orEmpty()
         }

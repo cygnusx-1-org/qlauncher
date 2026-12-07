@@ -68,6 +68,8 @@ data class HomeApp(
     val isTv: Boolean,
     val isMobile: Boolean,
     val firstInstallTime: Long = 0L,
+    /** The selected icon pack's id when it has an icon for this app, else null; see [CardImages.app]. */
+    val iconPack: String? = null,
 )
 
 /** An installed pinned shortcut. */

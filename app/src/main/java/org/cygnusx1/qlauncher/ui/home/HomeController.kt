@@ -336,5 +336,5 @@ object EmptyHomeSources : HomeDataSources {
     override val availability = MutableStateFlow(ActionAvailability())
     override val programs: ProgramSource? = null
     override val notifications: NotificationSource? = null
-    override val images = CardImages { _, _, _, _ -> null }
+    override val images = CardImages { _, _, _, _, _ -> null }
 }

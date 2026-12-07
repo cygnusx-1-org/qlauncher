@@ -151,7 +151,7 @@ class HomeContent(private val context: Context, private val images: CardImages) 
             key = a.key,
             title = o?.title ?: a.label,
             kind = if (tv) CardKind.TvApp else CardKind.MobileApp,
-            image = images.app(a.key, banner = tv, overrideUri = o?.iconUri, overrideStyle = o?.iconStyle),
+            image = images.app(a.key, banner = tv, overrideUri = o?.iconUri, overrideStyle = o?.iconStyle, iconPack = a.iconPack),
             ratio = if (tv) tvRatio(input) else mobileRatio(input),
             packageName = a.packageName,
             cropToFill = o?.cropToFill ?: false,
@@ -193,6 +193,9 @@ class HomeContent(private val context: Context, private val images: CardImages) 
 
 /** Coil models for card images; the apps subsystem supplies the real one. */
 fun interface CardImages {
-    /** [overrideUri] and [overrideStyle] are the item's own icon and its `.qicon` style, so the model changes with them. */
-    fun app(key: String, banner: Boolean, overrideUri: String?, overrideStyle: QIconStyle?): Any?
+    /**
+     * [overrideUri] and [overrideStyle] are the item's own icon and its `.qicon` style, and
+     * [iconPack] the icon pack that draws it ([HomeApp.iconPack]), so the model changes with them.
+     */
+    fun app(key: String, banner: Boolean, overrideUri: String?, overrideStyle: QIconStyle?, iconPack: String?): Any?
 }

@@ -333,7 +333,7 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
                             add(
                                 PanelRow.Item(
                                     a.key, card.title,
-                                    leading = { BannerThumb(controller.sources.images.app(a.key, a.isTv, o?.iconUri, o?.iconStyle), a.isTv) },
+                                    leading = { BannerThumb(controller.sources.images.app(a.key, a.isTv, o?.iconUri, o?.iconStyle, a.iconPack), a.isTv) },
                                     onClick = { actions.open(card, null) },
                                 ),
                             )

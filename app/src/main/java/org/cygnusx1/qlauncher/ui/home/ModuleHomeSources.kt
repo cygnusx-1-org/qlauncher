@@ -26,9 +26,14 @@ class ModuleHomeSources(context: Context) : HomeDataSources {
     private val c = context.container
     private val m = c.apps
 
-    override val apps: StateFlow<List<HomeApp>> = m.apps.apps
-        .map { list -> list.map { HomeApp(it.key, it.packageName, it.label, it.isTv, it.isMobile, it.installTime) } }
-        .stateIn(c.scope, SharingStarted.Eagerly, emptyList())
+    // The selected icon pack is part of each app so that the cards it draws (or drew) load their
+    // picture again once its map is loaded, without a restart.
+    override val apps: StateFlow<List<HomeApp>> = combine(m.apps.apps, m.iconPacks.selected) { list, pack ->
+        list.map { a ->
+            val iconPack = pack?.takeIf { it.drawableFor(a.packageName, a.className) != null }?.id
+            HomeApp(a.key, a.packageName, a.label, a.isTv, a.isMobile, a.installTime, iconPack)
+        }
+    }.stateIn(c.scope, SharingStarted.Eagerly, emptyList())
 
     override val shortcuts: StateFlow<List<HomeShortcut>> = m.shortcuts.pinned
         .map { list -> list.map { HomeShortcut(it.key, it.packageName, it.label, AppImage(it.key, AppImage.Kind.Icon)) } }
@@ -58,7 +63,7 @@ class ModuleHomeSources(context: Context) : HomeDataSources {
 
     override val notifications: NotificationSource = c.system.notifications
 
-    override val images = CardImages { key, banner, overrideUri, overrideStyle ->
-        AppImage(key, if (banner) AppImage.Kind.Banner else AppImage.Kind.Icon, overrideUri, overrideStyle)
+    override val images = CardImages { key, banner, overrideUri, overrideStyle, iconPack ->
+        AppImage(key, if (banner) AppImage.Kind.Banner else AppImage.Kind.Icon, overrideUri, overrideStyle, iconPack)
     }
 }

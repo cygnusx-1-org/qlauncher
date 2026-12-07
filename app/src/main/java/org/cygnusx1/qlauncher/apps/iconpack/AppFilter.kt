@@ -30,6 +30,9 @@ class AppFilter(
 
     val size: Int get() = components.size
 
+    /** `pack@versionCode`: changes when another pack is selected or this one is updated. */
+    val id: String get() = "$packPackage@$versionCode"
+
     fun drawableFor(packageName: String, className: String): String? =
         components[AppKeys.lookupKey(packageName, AppKeys.fullClassName(packageName, className))]
             ?: byPackage[packageName.lowercase()]
