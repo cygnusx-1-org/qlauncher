@@ -1,13 +1,19 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.4/QLauncher_0.1.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_armeabi-v7a.apk"
+    ]
+  },
+  "0.1.5": {
+    "versionCode": 1,
+    "changelog": [
+      "Fixed home cards keeping the old icon pack's pictures until QLauncher restarted"
     ]
   },
   "0.1.4": {
