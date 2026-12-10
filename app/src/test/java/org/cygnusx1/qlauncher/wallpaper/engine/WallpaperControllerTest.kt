@@ -10,6 +10,7 @@ package org.cygnusx1.qlauncher.wallpaper.engine
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -23,6 +24,7 @@ import org.cygnusx1.qlauncher.wallpaper.WallpaperType
 import org.cygnusx1.qlauncher.wallpaper.source.DefaultProvider
 import org.cygnusx1.qlauncher.wallpaper.source.WallpaperProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,6 +37,7 @@ class WallpaperControllerTest {
         var items: List<Wallpaper>,
         override val updateMode: Int = UpdateMode.TIME_ELAPSED,
         override val cacheMillis: Long = 3_600_000L,
+        override val fixed: Boolean = false,
     ) : WallpaperProvider {
         val events = mutableListOf<WallpaperEvent>()
         override suspend fun getWallpapers(event: WallpaperEvent, params: String): List<Wallpaper> {
@@ -367,9 +370,60 @@ class WallpaperControllerTest {
         r.controller.onStart()
         advance(200_000)
         assertEquals(v.uri, r.shown)
+        val rewound = rewinds(r)
         r.controller.onVideoEnded(v)
         advance(1_000)
         assertEquals(b.uri, r.shown)
+        assertTrue(rewound.isEmpty())
+    }
+
+    @Test
+    fun aVideoThatStaysAfterItsEndIsRewound() = runTest {
+        val v = w("v", WallpaperType.VIDEO)
+        val r = rig(listOf(FakeProvider("p1", listOf(v))))
+        r.controller.onStart()
+        advance(200_000)
+        val rewound = rewinds(r)
+        r.controller.onVideoEnded(v)
+        advance(1_000)
+        assertEquals(v.uri, r.shown)
+        assertEquals(listOf(v), rewound)
+        // Each later end plays it again too.
+        r.controller.onVideoEnded(v)
+        advance(1_000)
+        assertEquals(listOf(v, v), rewound)
+    }
+
+    @Test
+    fun theEndOfAVideoThatIsNoLongerShownIsIgnored() = runTest {
+        val v = w("v", WallpaperType.VIDEO); val b = w("b")
+        val r = rig(listOf(FakeProvider("p1", listOf(b))))
+        val rewound = rewinds(r)
+        r.controller.onVideoEnded(v)
+        advance(1_000)
+        assertEquals(b.uri, r.shown)
+        assertTrue(rewound.isEmpty())
+    }
+
+    @Test
+    fun onlyAFixedProviderLoopsItsVideo() = runTest {
+        val v = w("v", WallpaperType.VIDEO)
+        val r = rig(listOf(FakeProvider("p1", listOf(v)), FakeProvider("file", listOf(v), fixed = true)))
+        assertFalse(r.controller.loopsVideo.value)
+        r.config.value = config(provider = "file")
+        runCurrent()
+        assertTrue(r.controller.loopsVideo.value)
+        r.config.value = config(provider = "p1")
+        runCurrent()
+        assertFalse(r.controller.loopsVideo.value)
+    }
+
+    /** Collects what [Rig.controller] asks to rewind from now on. */
+    private fun TestScope.rewinds(r: Rig): List<Wallpaper> {
+        val out = mutableListOf<Wallpaper>()
+        backgroundScope.launch { r.controller.rewinds.collect { out += it } }
+        runCurrent()
+        return out
     }
 
     @Test

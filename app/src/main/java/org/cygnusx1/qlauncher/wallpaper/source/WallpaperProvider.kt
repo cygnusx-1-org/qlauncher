@@ -20,11 +20,14 @@ import org.cygnusx1.qlauncher.wallpaper.WallpaperEvent
  *   events it reacts to.
  * @property cacheMillis how long the engine keeps its list before asking again; 0 = ask on every
  *   event.
+ * @property fixed true when its list is always the same single wallpaper for a given parameter:
+ *   asking again can bring nothing else, so a video from it loops instead of asking for the next.
  */
 interface WallpaperProvider {
     val id: String
     val updateMode: Int
     val cacheMillis: Long
+    val fixed: Boolean get() = false
 
     /**
      * The provider's current list for [event], given its stored parameter string [params]. Runs

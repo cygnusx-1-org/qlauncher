@@ -114,6 +114,7 @@ class MediaFileProvider : WallpaperProvider {
     override val id = WallpaperProviders.MEDIA_FILE
     override val updateMode = UpdateMode.TIME_ELAPSED
     override val cacheMillis = 0L
+    override val fixed = true
 
     override suspend fun getWallpapers(event: WallpaperEvent, params: String): List<Wallpaper> =
         listOf(parse(params) ?: throw ProviderException(R.string.wallpaper_error_no_media))

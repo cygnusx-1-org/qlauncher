@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +89,8 @@ private data class PlayerSpec(
  * - `rtsp://` and `rtspt://` force RTP over TCP, `rtspu://` uses UDP;
  * - volume 0 disables the audio track; *Enable decoders fallback* is passed on;
  * - it loops unless *Ignore update frequency* is on and the frequency is not 0; then its end
- *   brings the next wallpaper;
+ *   brings the next wallpaper, or starts it again when the same one stays. A video from a
+ *   provider that always gives the same one (*Media file*) loops all the same;
  * - the player is released while the launcher is stopped and resumes where it was (videos of at
  *   least 30 s with more than 10 s left);
  * - every *Dynamic color update frequency* seconds a 64 × 36 frame is sampled for the palette.
@@ -118,7 +120,9 @@ internal fun VideoWallpaper(
     var frame by remember(c.uri) { mutableStateOf<Bitmap?>(null) }
     var view by remember { mutableStateOf<View?>(null) }
     val playingNow by rememberUpdatedState(playing)
-    val loop by rememberUpdatedState(video.loop)
+    val fixedSource by module.controller.loopsVideo.collectAsState()
+    val looping = video.loop || fixedSource
+    val loop by rememberUpdatedState(looping)
 
     val player: ExoPlayer? = remember(spec, playing) {
         if (!playing) null else buildPlayer(context, spec, context.container.okHttp)
@@ -156,9 +160,17 @@ internal fun VideoWallpaper(
         }
     }
 
-    LaunchedEffect(player, video.volume, video.loop) {
+    LaunchedEffect(player, video.volume, looping) {
         player?.volume = video.volume
-        player?.repeatMode = if (video.loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        player?.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+    }
+
+    // The end of the video brought nothing else: it plays again from the start.
+    LaunchedEffect(player, d.wallpaper) {
+        val p = player ?: return@LaunchedEffect
+        module.controller.rewinds.collect { w ->
+            if (w.sameAs(d.wallpaper)) p.seekTo(0)
+        }
     }
 
     // Frames for the palette and for blurred backgrounds.

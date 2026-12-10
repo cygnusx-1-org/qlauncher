@@ -18,7 +18,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -68,6 +70,9 @@ interface LastWallpaperStore {
  * - A failed load moves to the next item, five retries at most, then LoadingError and the default.
  * - With the *Skip* policy, a wrong-format item moves on in the same way; when nothing in the
  *   round fits, the first one passed over is shown (blurred) instead of the default.
+ * - A video that plays once asks for the next item at its end; when the same one stays (a list of
+ *   one, or the provider gives it back), [rewinds] has the host play it again. A video from a
+ *   [fixed][WallpaperProvider.fixed] provider loops without asking ([loopsVideo]).
  * - A new wallpaper is never shown sooner than 0.8 s after the previous change.
  * - The last wallpaper is stored and shown at once on the next start.
  *
@@ -109,6 +114,16 @@ class WallpaperController(
     fun status(providerId: String): Flow<ProviderStatus> =
         _status.map { it[providerId] ?: ProviderStatus() }.distinctUntilChanged()
 
+    private val _loopsVideo = MutableStateFlow(false)
+
+    /** True while the provider is [fixed][WallpaperProvider.fixed]: a video loops instead of asking for the next. */
+    val loopsVideo: StateFlow<Boolean> = _loopsVideo.asStateFlow()
+
+    private val _rewinds = MutableSharedFlow<Wallpaper>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A video that played once is still the wallpaper after its end: the host plays it again from the start. */
+    val rewinds: SharedFlow<Wallpaper> = _rewinds.asSharedFlow()
+
     private val events = MutableSharedFlow<WallpaperEvent>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     // State below is only touched on [scope].
@@ -126,6 +141,9 @@ class WallpaperController(
     private var changeJob: Job? = null
     private var startCount = 0
     private var failureStreak = 0
+
+    /** A video that reached its end; played again if it is still the wallpaper once the next change is done. */
+    private var endedVideo: Wallpaper? = null
 
     init {
         scope.launch {
@@ -203,10 +221,14 @@ class WallpaperController(
         scope.launch { if (wallpaper.sameAs(_wallpaper.value)) failureStreak = 0 }
     }
 
-    /** A video that plays once reached its end. */
+    /**
+     * A video that plays once reached its end: the next item is shown, or, when the same one
+     * stays, [rewinds] asks the host to play it again.
+     */
     fun onVideoEnded(wallpaper: Wallpaper) {
         scope.launch {
             if (!wallpaper.sameAs(_wallpaper.value)) return@launch
+            endedVideo = wallpaper
             change { advance(WallpaperEvent.TimeElapsed); restartTimer() }
         }
     }
@@ -241,7 +263,13 @@ class WallpaperController(
 
     private fun change(block: suspend () -> Unit) {
         changeJob?.cancel()
-        changeJob = scope.launch { block() }
+        changeJob = scope.launch {
+            block()
+            // Checked after whichever change finishes, as another may have replaced the one the end started.
+            val ended = endedVideo ?: return@launch
+            endedVideo = null
+            if (ended.sameAs(_wallpaper.value)) _rewinds.tryEmit(ended)
+        }
     }
 
     private suspend fun onConfig(new: EngineConfig) {
@@ -265,6 +293,7 @@ class WallpaperController(
         val p = if (c.providerPending) null else providers(c.providerId) ?: providers(WallpaperProviders.DEFAULT)
         provider = p
         providerUpdateMode = p?.updateMode ?: 0
+        _loopsVideo.value = p?.fixed == true
         list = emptyList()
         listAt = null
         index = -1
