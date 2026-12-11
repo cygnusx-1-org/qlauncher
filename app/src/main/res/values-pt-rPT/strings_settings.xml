@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efeito de zoom quando em foco</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Formatos suportados: imagem estática, GIF animado, vídeo (ficheiro ou transmissão em direto RTSP), animação Lottie</string>
+    <string name="settings_wallpaper_desc">Formatos suportados: imagem estática, GIF/WebP/APNG animado, vídeo (ficheiro ou transmissão em direto RTSP), animação Lottie</string>
     <string name="settings_launcher_wallpaper">Imagem de fundo do launcher</string>
     <string name="settings_configure">Configurar</string>
     <string name="settings_show_wallpapers">Mostrar imagens de fundo</string>

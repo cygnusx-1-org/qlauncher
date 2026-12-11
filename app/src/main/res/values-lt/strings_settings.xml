@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Priartinimo efektas pažymėjus</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Palaikomi formatai: nuotrauka, animuotas GIF, vaizdo įrašas (failas arba RTSP tiesioginis srautas), Lottie animacija</string>
+    <string name="settings_wallpaper_desc">Palaikomi formatai: nuotrauka, animuotas GIF/WebP/APNG, vaizdo įrašas (failas arba RTSP tiesioginis srautas), Lottie animacija</string>
     <string name="settings_launcher_wallpaper">Pagrindinio ekrano fonas</string>
     <string name="settings_configure">Konfigūruoti</string>
     <string name="settings_show_wallpapers">Rodyti ekrano fonus</string>

@@ -80,6 +80,32 @@ class ImageBytesTest {
     }
 
     @Test
+    fun apngAndAnimatedWebpAreToldFromTheStartOfTheFile() {
+        val apng = png("acTL", "IDAT")
+        assertTrue(ImageBytes.isApng(apng))
+        assertTrue(ImageBytes.isApng(apng.copyOfRange(0, 8 + 25 + 20)))  // up to the end of acTL
+        assertFalse(ImageBytes.isApng(apng.copyOfRange(0, 8 + 25)))      // acTL not reached
+        assertFalse(ImageBytes.isApng(png("IDAT")))
+        assertFalse(ImageBytes.isApng(webp("VP8X", 0x12)))
+        assertTrue(ImageBytes.isAnimatedWebP(webp("VP8X", 0x12).copyOfRange(0, 21)))
+        assertFalse(ImageBytes.isAnimatedWebP(webp("VP8X", 0x10)))
+        assertFalse(ImageBytes.isAnimatedWebP(png("acTL", "IDAT")))
+    }
+
+    @Test
+    fun dimensionsComeFromThePngHeaderOrTheWebpCanvas() {
+        val sig = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        val ihdr = be32(1920) + be32(1080) + ByteArray(5)
+        assertEquals(1920 to 1080, ImageBytes.dimensions(sig + pngChunk("IHDR", ihdr)))
+        // VP8X payload: flags, 3 reserved bytes, then canvas width - 1 and height - 1 in 24-bit little endian.
+        val vp8x = byteArrayOf(0x12, 0, 0, 0, 0x3F, 0x01, 0, 0xB3.toByte(), 0, 0)  // 320 x 180
+        val body = ascii("WEBP") + ascii("VP8X") + le32(vp8x.size) + vp8x
+        assertEquals(320 to 180, ImageBytes.dimensions(ascii("RIFF") + le32(body.size) + body))
+        assertNull(ImageBytes.dimensions(webp("VP8L", 0)))
+        assertNull(ImageBytes.dimensions(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())))
+    }
+
+    @Test
     fun jpegAndUnknownBytes() {
         val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
         assertEquals("jpg", ImageBytes.extension(jpeg))

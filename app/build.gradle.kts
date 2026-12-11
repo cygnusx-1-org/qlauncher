@@ -156,6 +156,8 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.coil.svg)
     implementation(libs.coil.video)
+    implementation(libs.apng4android.apng)
+    implementation(libs.apng4android.awebp)
     implementation(libs.lottie.compose)
 
     implementation(libs.media3.exoplayer)

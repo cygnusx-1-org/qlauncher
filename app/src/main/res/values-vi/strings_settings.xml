@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Hiệu ứng thu phóng khi được chọn</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Định dạng được hỗ trợ: ảnh tĩnh, ảnh GIF động, video (tệp hoặc luồng trực tiếp RTSP), ảnh động Lottie</string>
+    <string name="settings_wallpaper_desc">Định dạng được hỗ trợ: ảnh tĩnh, ảnh GIF/WebP/APNG động, video (tệp hoặc luồng trực tiếp RTSP), ảnh động Lottie</string>
     <string name="settings_launcher_wallpaper">Hình nền trình khởi chạy</string>
     <string name="settings_configure">Định cấu hình</string>
     <string name="settings_show_wallpapers">Hiện hình nền</string>

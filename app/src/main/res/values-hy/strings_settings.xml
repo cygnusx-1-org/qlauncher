@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Մեծացման էֆեկտ ընտրելիս</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Աջակցվող ձևաչափեր՝ ստատիկ նկար, անիմացիոն GIF, տեսանյութ (ստատիկ կամ RTSP ուղիղ հոսք), Lottie անիմացիա</string>
+    <string name="settings_wallpaper_desc">Աջակցվող ձևաչափեր՝ ստատիկ նկար, անիմացիոն GIF/WebP/APNG, տեսանյութ (ստատիկ կամ RTSP ուղիղ հոսք), Lottie անիմացիա</string>
     <string name="settings_launcher_wallpaper">Գործարկիչի պաստառ</string>
     <string name="settings_configure">Կարգավորել</string>
     <string name="settings_show_wallpapers">Ցույց տալ պաստառները</string>

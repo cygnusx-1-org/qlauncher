@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efekt powiększenia po zaznaczeniu</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Obsługiwane formaty: statyczny obraz, animowany GIF, wideo (plik lub transmisja na żywo RTSP), animacja Lottie</string>
+    <string name="settings_wallpaper_desc">Obsługiwane formaty: statyczny obraz, animowany GIF/WebP/APNG, wideo (plik lub transmisja na żywo RTSP), animacja Lottie</string>
     <string name="settings_launcher_wallpaper">Tapeta ekranu głównego</string>
     <string name="settings_configure">Konfiguruj</string>
     <string name="settings_show_wallpapers">Pokaż tapety</string>

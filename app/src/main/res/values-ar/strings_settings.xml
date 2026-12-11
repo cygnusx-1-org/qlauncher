@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">تأثير التكبير عند التحديد</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">التنسيقات المدعومة: صورة ثابتة، صورة GIF متحركة، فيديو (ملف ثابت أو بث RTSP مباشر)، رسوم Lottie متحركة</string>
+    <string name="settings_wallpaper_desc">التنسيقات المدعومة: صورة ثابتة، صورة GIF/WebP/APNG متحركة، فيديو (ملف ثابت أو بث RTSP مباشر)، رسوم Lottie متحركة</string>
     <string name="settings_launcher_wallpaper">خلفية مشغّل التطبيقات</string>
     <string name="settings_configure">ضبط</string>
     <string name="settings_show_wallpapers">عرض الخلفيات</string>

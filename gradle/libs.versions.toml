@@ -11,6 +11,7 @@ kotlinxSerialization = "1.10.0"
 coroutines = "1.10.2"
 okhttp = "5.3.2"
 coil = "3.6.3"
+apng4android = "3.0.5"
 media3 = "1.11.1"
 lottie = "6.7.1"
 zip4j = "2.11.6"
@@ -60,6 +61,8 @@ coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp"
 coil-gif = { group = "io.coil-kt.coil3", name = "coil-gif", version.ref = "coil" }
 coil-svg = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coil" }
 coil-video = { group = "io.coil-kt.coil3", name = "coil-video", version.ref = "coil" }
+apng4android-apng = { group = "com.github.penfeizhou.android.animation", name = "apng", version.ref = "apng4android" }
+apng4android-awebp = { group = "com.github.penfeizhou.android.animation", name = "awebp", version.ref = "apng4android" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
 materialkolor-utilities = { group = "com.materialkolor", name = "material-color-utilities", version.ref = "materialKolor" }

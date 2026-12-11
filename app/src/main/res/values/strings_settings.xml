@@ -115,7 +115,7 @@
     <string name="settings_zoom_focus">Zoom effect when focused</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Supported formats: still picture, animated GIF, video (static or RTSP live stream), Lottie animation</string>
+    <string name="settings_wallpaper_desc">Supported formats: still picture, animated GIF/WebP/APNG, video (static or RTSP live stream), Lottie animation</string>
     <string name="settings_launcher_wallpaper">Launcher wallpaper</string>
     <string name="settings_configure">Configure</string>
     <string name="settings_show_wallpapers">Show wallpapers</string>

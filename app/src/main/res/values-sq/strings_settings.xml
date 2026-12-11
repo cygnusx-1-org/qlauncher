@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efekt zmadhimi kur është në fokus</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Formatet e mbështetura: foto statike, GIF i animuar, video (skedar ose transmetim i drejtpërdrejtë RTSP), animacion Lottie</string>
+    <string name="settings_wallpaper_desc">Formatet e mbështetura: foto statike, GIF/WebP/APNG i animuar, video (skedar ose transmetim i drejtpërdrejtë RTSP), animacion Lottie</string>
     <string name="settings_launcher_wallpaper">Imazhi i sfondit të lëshuesit</string>
     <string name="settings_configure">Konfiguro</string>
     <string name="settings_show_wallpapers">Shfaq imazhet e sfondit</string>

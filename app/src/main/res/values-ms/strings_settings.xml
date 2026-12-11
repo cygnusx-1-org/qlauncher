@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Kesan zum apabila difokuskan</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Format yang disokong: gambar pegun, GIF animasi, video (statik atau strim langsung RTSP), animasi Lottie</string>
+    <string name="settings_wallpaper_desc">Format yang disokong: gambar pegun, GIF/WebP/APNG animasi, video (statik atau strim langsung RTSP), animasi Lottie</string>
     <string name="settings_launcher_wallpaper">Kertas dinding pelancar</string>
     <string name="settings_configure">Konfigurasikan</string>
     <string name="settings_show_wallpapers">Tunjukkan kertas dinding</string>

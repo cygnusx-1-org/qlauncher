@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Zoomaustehoste valittuna</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Tuetut muodot: still-kuva, animoitu GIF, video (tiedosto tai RTSP-suoralähetys), Lottie-animaatio</string>
+    <string name="settings_wallpaper_desc">Tuetut muodot: still-kuva, animoitu GIF/WebP/APNG, video (tiedosto tai RTSP-suoralähetys), Lottie-animaatio</string>
     <string name="settings_launcher_wallpaper">Käynnistimen taustakuva</string>
     <string name="settings_configure">Määritä</string>
     <string name="settings_show_wallpapers">Näytä taustakuvat</string>

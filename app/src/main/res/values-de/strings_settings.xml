@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Zoomeffekt bei Auswahl</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Unterstützte Formate: Standbild, animiertes GIF, Video (statisch oder RTSP-Livestream), Lottie-Animation</string>
+    <string name="settings_wallpaper_desc">Unterstützte Formate: Standbild, animiertes GIF/WebP/APNG, Video (statisch oder RTSP-Livestream), Lottie-Animation</string>
     <string name="settings_launcher_wallpaper">Launcher-Hintergrundbild</string>
     <string name="settings_configure">Konfigurieren</string>
     <string name="settings_show_wallpapers">Hintergrundbilder anzeigen</string>

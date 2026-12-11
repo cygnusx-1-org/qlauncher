@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Ефекат увећања у фокусу</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Подржани формати: статична слика, анимирани GIF, видео (статичан или RTSP пренос уживо), Lottie анимација</string>
+    <string name="settings_wallpaper_desc">Подржани формати: статична слика, анимирани GIF/WebP/APNG, видео (статичан или RTSP пренос уживо), Lottie анимација</string>
     <string name="settings_launcher_wallpaper">Позадина покретача</string>
     <string name="settings_configure">Конфигуриши</string>
     <string name="settings_show_wallpapers">Прикажи позадине</string>

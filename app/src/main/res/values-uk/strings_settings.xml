@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Збільшення під час вибору</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Підтримувані формати: зображення, анімований GIF, відео (звичайне або пряма трансляція RTSP), анімація Lottie</string>
+    <string name="settings_wallpaper_desc">Підтримувані формати: зображення, анімований GIF/WebP/APNG, відео (звичайне або пряма трансляція RTSP), анімація Lottie</string>
     <string name="settings_launcher_wallpaper">Шпалери лаунчера</string>
     <string name="settings_configure">Налаштувати</string>
     <string name="settings_show_wallpapers">Показувати шпалери</string>

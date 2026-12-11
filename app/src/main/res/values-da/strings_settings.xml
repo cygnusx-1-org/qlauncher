@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Zoomeffekt ved fokus</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Understøttede formater: stillbillede, animeret GIF, video (statisk eller RTSP-livestream), Lottie-animation</string>
+    <string name="settings_wallpaper_desc">Understøttede formater: stillbillede, animeret GIF/WebP/APNG, video (statisk eller RTSP-livestream), Lottie-animation</string>
     <string name="settings_launcher_wallpaper">Launcher-baggrund</string>
     <string name="settings_configure">Konfigurer</string>
     <string name="settings_show_wallpapers">Vis baggrunde</string>

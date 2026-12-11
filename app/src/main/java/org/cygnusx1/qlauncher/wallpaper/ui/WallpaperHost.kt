@@ -133,6 +133,9 @@ fun WallpaperHost(modifier: Modifier = Modifier) {
         // Only the latest layer stays under the incoming one.
         while (layers.size > 1) layers.removeAt(0)
         previous?.progress?.snapTo(1f)
+        // The same picture published again stays on screen as it is: a second layer would share
+        // its animated drawable, and the first one, going away, would stop it under the second.
+        if (previous != null && previous.displayed.content === d.content) return@LaunchedEffect
         if (previous == null || involvesVideo) {
             // The first wallpaper appears at once; two players never run together.
             layers.clear()
@@ -367,11 +370,13 @@ private fun MovingWallpaper(firstFrame: Bitmap?, mode: DisplayMode, look: Wallpa
 @Composable
 private fun AnimatedWallpaper(c: WallpaperContent.Animated, mode: DisplayMode, look: WallpaperLook, playing: Boolean) {
     val painter = remember(c) { DrawablePainter(c.drawable) }
-    DisposableEffect(painter, playing) {
-        if (playing) painter.start() else painter.stop()
-        onDispose { painter.stop() }
-    }
     MovingWallpaper(c.firstFrame, mode, look) { m ->
+        // Played only while the moving picture is shown: a frame-sequence picture decodes its
+        // frames whether or not anything draws them, so the blurred still must not start it.
+        DisposableEffect(painter, playing) {
+            if (playing) painter.start() else painter.stop()
+            onDispose { painter.stop() }
+        }
         androidx.compose.foundation.Image(painter = painter, contentDescription = null, modifier = m, contentScale = contentScaleOf(mode))
     }
 }

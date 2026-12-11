@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">फ़ोकस होने पर ज़ूम इफ़ेक्ट</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">समर्थित फ़ॉर्मैट: स्थिर तस्वीर, ऐनिमेटेड GIF, वीडियो (स्टैटिक या RTSP लाइव स्ट्रीम), Lottie ऐनिमेशन</string>
+    <string name="settings_wallpaper_desc">समर्थित फ़ॉर्मैट: स्थिर तस्वीर, ऐनिमेटेड GIF/WebP/APNG, वीडियो (स्टैटिक या RTSP लाइव स्ट्रीम), Lottie ऐनिमेशन</string>
     <string name="settings_launcher_wallpaper">लॉन्चर वॉलपेपर</string>
     <string name="settings_configure">कॉन्फ़िगर करें</string>
     <string name="settings_show_wallpapers">वॉलपेपर दिखाएं</string>

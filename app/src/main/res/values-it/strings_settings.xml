@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Effetto zoom alla selezione</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Formati supportati: immagine fissa, GIF animata, video (statico o stream live RTSP), animazione Lottie</string>
+    <string name="settings_wallpaper_desc">Formati supportati: immagine fissa, GIF/WebP/APNG animata, video (statico o stream live RTSP), animazione Lottie</string>
     <string name="settings_launcher_wallpaper">Sfondo del launcher</string>
     <string name="settings_configure">Configura</string>
     <string name="settings_show_wallpapers">Mostra sfondi</string>

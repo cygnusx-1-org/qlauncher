@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Učinek povečave ob izbiri</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Podprte oblike: mirujoča slika, animirani GIF, videoposnetek (statičen ali pretok RTSP v živo), animacija Lottie</string>
+    <string name="settings_wallpaper_desc">Podprte oblike: mirujoča slika, animirani GIF/WebP/APNG, videoposnetek (statičen ali pretok RTSP v živo), animacija Lottie</string>
     <string name="settings_launcher_wallpaper">Ozadje zaganjalnika</string>
     <string name="settings_configure">Konfiguriraj</string>
     <string name="settings_show_wallpapers">Prikaži ozadja</string>

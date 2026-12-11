@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efecto de zoom ao enfocar</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Formatos compatibles: imaxe fixa, GIF animado, vídeo (ficheiro ou emisión en directo RTSP), animación Lottie</string>
+    <string name="settings_wallpaper_desc">Formatos compatibles: imaxe fixa, GIF/WebP/APNG animado, vídeo (ficheiro ou emisión en directo RTSP), animación Lottie</string>
     <string name="settings_launcher_wallpaper">Fondo de pantalla do lanzador</string>
     <string name="settings_configure">Configurar</string>
     <string name="settings_show_wallpapers">Amosar fondos de pantalla</string>

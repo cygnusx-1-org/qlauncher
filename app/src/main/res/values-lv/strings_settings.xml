@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Tuvināšanas efekts fokusā</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Atbalstītie formāti: statisks attēls, animēts GIF, video (statisks vai RTSP tiešraides straume), Lottie animācija</string>
+    <string name="settings_wallpaper_desc">Atbalstītie formāti: statisks attēls, animēts GIF/WebP/APNG, video (statisks vai RTSP tiešraides straume), Lottie animācija</string>
     <string name="settings_launcher_wallpaper">Palaidēja fona tapete</string>
     <string name="settings_configure">Konfigurēt</string>
     <string name="settings_show_wallpapers">Rādīt fona tapetes</string>

@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Zoomeffect bij focus</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Ondersteunde formaten: stilstaande afbeelding, geanimeerde GIF, video (statisch of RTSP-livestream), Lottie-animatie</string>
+    <string name="settings_wallpaper_desc">Ondersteunde formaten: stilstaande afbeelding, geanimeerde GIF/WebP/APNG, video (statisch of RTSP-livestream), Lottie-animatie</string>
     <string name="settings_launcher_wallpaper">Launcher-achtergrond</string>
     <string name="settings_configure">Configureren</string>
     <string name="settings_show_wallpapers">Achtergronden tonen</string>

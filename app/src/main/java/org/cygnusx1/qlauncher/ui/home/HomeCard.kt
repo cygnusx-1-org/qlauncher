@@ -9,6 +9,7 @@
 package org.cygnusx1.qlauncher.ui.home
 
 import android.graphics.drawable.Animatable as DrawableAnimatable
+import android.graphics.drawable.Drawable
 import android.util.Log
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -21,6 +22,7 @@ import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -42,8 +45,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
@@ -56,6 +62,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.core.graphics.createBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.tv.material3.Text
 import coil3.BitmapImage
 import coil3.DrawableImage
@@ -63,6 +73,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.gif.repeatCount
 import coil3.request.ImageRequest
+import coil3.request.crossfade
 import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.settings.Settings
@@ -311,16 +322,49 @@ private fun CardContent(
     val scope = rememberCoroutineScope()
     // An animated picture (WebP, GIF, APNG) plays only while its card has focus, as in
     // Projectivy: from its first frame on each focus, as many times as *Animated icons loop
-    // limit* allows (0: no limit), and it stops where it is when focus leaves.
-    val request = remember(model, style.loopLimit, context) {
-        model?.let { ImageRequest.Builder(context).data(it).repeatCount(if (style.loopLimit > 0) style.loopLimit - 1 else -1).build() }
+    // limit* allows (0: no limit). Otherwise the card shows a still of its first frame, never
+    // the frame it stopped on: a glow pack's frames rise from no glow to full glow and back, so
+    // a stopped frame leaves the card half lit.
+    // A stopped animation cannot be wound back to its first frame before it is drawn again
+    // (start() rewinds it only on a later frame), so once it has played, the picture is decoded
+    // anew for the next focus: [plays] counts those decodes and is part of the request.
+    var plays by remember(model) { mutableIntStateOf(0) }
+    val request = remember(model, style.loopLimit, context, plays) {
+        model?.let {
+            ImageRequest.Builder(context).data(it)
+                .repeatCount(if (style.loopLimit > 0) style.loopLimit - 1 else -1)
+                .apply { if (plays > 0) memoryCacheKeyExtra("plays", plays.toString()).crossfade(false) }
+                .build()
+        }
     }
     var animation by remember(model) { mutableStateOf<DrawableAnimatable?>(null) }
-    LaunchedEffect(animation, play) {
+    // The animation that has played since it was decoded, so it is decoded anew before the next focus.
+    var played by remember(model) { mutableStateOf<DrawableAnimatable?>(null) }
+    // The first frame of the animated picture, drawn while the animation is not playing.
+    var still by remember(model) { mutableStateOf<ImageBitmap?>(null) }
+    // Only while QLauncher is on screen: the APNG and WebP frame decoder works on a thread of its
+    // own and would go on decoding frames nobody sees.
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val playing = play && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    LaunchedEffect(animation, playing) {
         val a = animation ?: return@LaunchedEffect
-        a.stop()
-        if (play) a.start()
+        if (playing) {
+            a.start()
+            played = a
+        } else if (played === a) {
+            a.stop()
+            played = null
+            animation = null
+            plays++
+        } else {
+            // A new copy that Coil's painter started on its own (it does when there is no
+            // crossfade) waits, stopped, for the card's focus.
+            a.stop()
+        }
     }
+    // A card that leaves the screen while its animation plays stops it.
+    DisposableEffect(model) { onDispose { animation?.stop() } }
+    val stillShown = still != null && (!playing || animation == null)
     // A drawn icon or a title is not a picture: the card shows through around it.
     if (model == null) SideEffect { onImageAlpha(true) }
     when {
@@ -335,14 +379,17 @@ private fun CardContent(
                 else -> item.kind == CardKind.TvApp || item.kind == CardKind.Program || item.kind == CardKind.NowPlaying || item.cropToFill
             }
             val inset = !fill && item.kind != CardKind.TvApp
+            val contentScale = if (fill) ContentScale.Crop else ContentScale.Fit
+            val colorFilter = tint?.takeIf { !item.qicon }?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) }
+            val imageModifier = Modifier
+                .fillMaxSize()
+                .then(if (inset) Modifier.padding(12.dp) else Modifier)
             AsyncImage(
                 model = request,
                 contentDescription = item.title,
-                contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
-                colorFilter = tint?.takeIf { !item.qicon }?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (inset) Modifier.padding(12.dp) else Modifier),
+                contentScale = contentScale,
+                colorFilter = colorFilter,
+                modifier = imageModifier.alpha(if (stillShown) 0f else 1f),
                 onState = { s ->
                     if (s is AsyncImagePainter.State.Error) {
                         Log.w(TAG, "Cannot load the image of ${item.key}: $model", s.result.throwable)
@@ -355,11 +402,25 @@ private fun CardContent(
                         val bitmap = (image as? BitmapImage)?.bitmap
                         val imageRatio = if (bitmap != null && bitmap.height != 0) bitmap.width.toFloat() / bitmap.height else 0f
                         onImageAlpha(bitmap == null || bitmap.hasAlpha() || abs(imageRatio - cardRatio) > 0.1f)
-                        animation = (image as? DrawableImage)?.drawable as? DrawableAnimatable
-                        scope.launch { CardColors.read(context, model, image, cardWPx, cardHPx)?.let(onCardColor) }
+                        val drawable = (image as? DrawableImage)?.drawable
+                        if (drawable is DrawableAnimatable) {
+                            // Not started yet, so it shows its first frame.
+                            firstFrame(drawable)?.let { still = it }
+                            animation = drawable
+                        } else {
+                            animation = null
+                            still = null
+                        }
+                        // A new decode of the same animated picture has the same colour.
+                        if (plays == 0) scope.launch { CardColors.read(context, model, image, cardWPx, cardHPx)?.let(onCardColor) }
                     }
                 },
             )
+            // Drawn at the same size and place as the animated picture, which it stands in for.
+            val s = still
+            if (stillShown && s != null) {
+                Image(s, contentDescription = null, modifier = imageModifier, contentScale = contentScale, colorFilter = colorFilter)
+            }
         }
         item.icon != null -> Column(
             Modifier.fillMaxSize().padding(8.dp),
@@ -416,6 +477,22 @@ private fun androidx.compose.foundation.layout.BoxScope.ProgramExtras(item: Card
             Box(Modifier.fillMaxWidth(progress).height(3.dp).background(QTheme.colors.accent))
         }
     }
+}
+
+/**
+ * What [d] shows now, as a bitmap of its own size: an animated picture's first frame while it
+ * has never been started. Null when it has no size.
+ */
+private fun firstFrame(d: Drawable): ImageBitmap? {
+    val w = d.intrinsicWidth
+    val h = d.intrinsicHeight
+    if (w <= 0 || h <= 0) return null
+    val bitmap = createBitmap(w, h)
+    val bounds = d.copyBounds()
+    d.setBounds(0, 0, w, h)
+    d.draw(android.graphics.Canvas(bitmap))
+    d.bounds = bounds
+    return bitmap.asImageBitmap()
 }
 
 /** ARGB of a colour, for passing to non-Compose code. */

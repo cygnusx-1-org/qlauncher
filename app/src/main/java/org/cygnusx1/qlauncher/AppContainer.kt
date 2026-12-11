@@ -27,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import org.cygnusx1.qlauncher.apps.image.FrameSequenceDecoder
 import org.cygnusx1.qlauncher.data.CategoryList
 import org.cygnusx1.qlauncher.data.CategoryStore
 import org.cygnusx1.qlauncher.data.ItemOverrideStore
@@ -101,7 +102,9 @@ class AppContainer(val app: Application) {
         ImageLoader.Builder(app)
             .components {
                 add(OkHttpNetworkFetcherFactory(callFactory = { okHttp }))
-                // ImageDecoder plays GIF, animated WebP and APNG from Android 9; before that, GIF only.
+                // APNG, and animated WebP below Android 10, play through their own frame decoder;
+                // ImageDecoder plays GIF and animated WebP from Android 9, and before that GIF only.
+                add(FrameSequenceDecoder.Factory())
                 if (Build.VERSION.SDK_INT >= 28) add(AnimatedImageDecoder.Factory()) else add(GifDecoder.Factory())
                 add(SvgDecoder.Factory())
                 add(VideoFrameDecoder.Factory())

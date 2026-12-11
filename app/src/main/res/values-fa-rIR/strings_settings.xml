@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">جلوه بزرگ‌نمایی هنگام انتخاب</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">قالب‌های پشتیبانی‌شده: تصویر ثابت، GIF متحرک، ویدیو (ثابت یا پخش زنده RTSP)، پویانمایی Lottie</string>
+    <string name="settings_wallpaper_desc">قالب‌های پشتیبانی‌شده: تصویر ثابت، GIF/WebP/APNG متحرک، ویدیو (ثابت یا پخش زنده RTSP)، پویانمایی Lottie</string>
     <string name="settings_launcher_wallpaper">کاغذدیواری راه‌انداز</string>
     <string name="settings_configure">پیکربندی</string>
     <string name="settings_show_wallpapers">نمایش کاغذدیواری‌ها</string>

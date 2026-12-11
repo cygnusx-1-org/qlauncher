@@ -33,20 +33,44 @@ object ImageBytes {
      * than one frame, or a PNG with an animation control chunk (APNG).
      */
     fun isAnimated(bytes: ByteArray): Boolean = when (extension(bytes)) {
-        "webp" -> isAnimatedWebP(bytes)
+        "webp" -> hasAnimationFlag(bytes)
         "gif" -> gifFrames(bytes) > 1
-        "png" -> isApng(bytes)
+        "png" -> hasAnimationControl(bytes)
         else -> false
     }
+
+    /** Whether [bytes], the whole file or at least its first 21 bytes, are an animated WebP. */
+    fun isAnimatedWebP(bytes: ByteArray): Boolean = isWebP(bytes) && hasAnimationFlag(bytes)
+
+    /** Whether [bytes], the whole file or as much of its start as reaches the first `IDAT`, are an APNG. */
+    fun isApng(bytes: ByteArray): Boolean = bytes.startsWith(PNG) && hasAnimationControl(bytes)
+
+    /**
+     * The picture's width and height from the start of its file: a PNG's `IHDR` chunk, or the
+     * canvas of a WebP's VP8X chunk (every animated WebP has one). Null for anything else.
+     */
+    fun dimensions(bytes: ByteArray): Pair<Int, Int>? = when {
+        bytes.startsWith(PNG) && bytes.size >= 24 && String(bytes, 12, 4, Charsets.ISO_8859_1) == "IHDR" ->
+            be32(bytes, 16) to be32(bytes, 20)
+        isWebP(bytes) && bytes.size >= 30 && bytes.copyOfRange(12, 16).contentEquals(VP8X) ->
+            1 + le24(bytes, 24) to 1 + le24(bytes, 27)
+        else -> null
+    }
+
+    private fun be32(b: ByteArray, i: Int) =
+        ((b[i].toInt() and 0xFF) shl 24) or ((b[i + 1].toInt() and 0xFF) shl 16) or ((b[i + 2].toInt() and 0xFF) shl 8) or (b[i + 3].toInt() and 0xFF)
+
+    private fun le24(b: ByteArray, i: Int) =
+        (b[i].toInt() and 0xFF) or ((b[i + 1].toInt() and 0xFF) shl 8) or ((b[i + 2].toInt() and 0xFF) shl 16)
 
     private fun isWebP(b: ByteArray) = b.size >= 12 && b.startsWith(RIFF) && b.copyOfRange(8, 12).contentEquals(WEBP)
 
     /** The VP8X chunk's flags carry the animation bit (0x02). */
-    private fun isAnimatedWebP(b: ByteArray): Boolean =
+    private fun hasAnimationFlag(b: ByteArray): Boolean =
         b.size >= 21 && b.copyOfRange(12, 16).contentEquals(VP8X) && (b[20].toInt() and 0x02) != 0
 
     /** An `acTL` chunk before the first `IDAT`. */
-    private fun isApng(b: ByteArray): Boolean {
+    private fun hasAnimationControl(b: ByteArray): Boolean {
         var i = 8
         while (i + 8 <= b.size) {
             val len = ((b[i].toInt() and 0xFF) shl 24) or ((b[i + 1].toInt() and 0xFF) shl 16) or

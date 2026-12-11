@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efek zoom saat difokuskan</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Format yang didukung: gambar diam, GIF animasi, video (statis atau live stream RTSP), animasi Lottie</string>
+    <string name="settings_wallpaper_desc">Format yang didukung: gambar diam, GIF/WebP/APNG animasi, video (statis atau live stream RTSP), animasi Lottie</string>
     <string name="settings_launcher_wallpaper">Wallpaper launcher</string>
     <string name="settings_configure">Konfigurasi</string>
     <string name="settings_show_wallpapers">Tampilkan wallpaper</string>

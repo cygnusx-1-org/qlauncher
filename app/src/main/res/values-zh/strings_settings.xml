@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">获得焦点时放大</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">支持的格式：静态图片、GIF 动图、视频（普通文件或 RTSP 直播流）、Lottie 动画</string>
+    <string name="settings_wallpaper_desc">支持的格式：静态图片、GIF/WebP/APNG 动图、视频（普通文件或 RTSP 直播流）、Lottie 动画</string>
     <string name="settings_launcher_wallpaper">启动器壁纸</string>
     <string name="settings_configure">配置</string>
     <string name="settings_show_wallpapers">显示壁纸</string>

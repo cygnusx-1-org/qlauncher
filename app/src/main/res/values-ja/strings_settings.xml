@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">フォーカス時のズームエフェクト</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">対応形式: 静止画、アニメーション GIF、動画 (静的または RTSP ライブストリーム)、Lottie アニメーション</string>
+    <string name="settings_wallpaper_desc">対応形式: 静止画、アニメーション GIF/WebP/APNG、動画 (静的または RTSP ライブストリーム)、Lottie アニメーション</string>
     <string name="settings_launcher_wallpaper">ランチャーの壁紙</string>
     <string name="settings_configure">構成</string>
     <string name="settings_show_wallpapers">壁紙を表示</string>

@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Efect de mărire la selectare</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Formate acceptate: imagine statică, GIF animat, videoclip (static sau flux live RTSP), animație Lottie</string>
+    <string name="settings_wallpaper_desc">Formate acceptate: imagine statică, GIF/WebP/APNG animat, videoclip (static sau flux live RTSP), animație Lottie</string>
     <string name="settings_launcher_wallpaper">Imagine de fundal a lansatorului</string>
     <string name="settings_configure">Configurați</string>
     <string name="settings_show_wallpapers">Afișare imagini de fundal</string>

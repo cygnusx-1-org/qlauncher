@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">გადიდების ეფექტი ფოკუსისას</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">მხარდაჭერილი ფორმატები: სტატიკური სურათი, ანიმირებული GIF, ვიდეო (სტატიკური ან RTSP პირდაპირი ნაკადი), Lottie ანიმაცია</string>
+    <string name="settings_wallpaper_desc">მხარდაჭერილი ფორმატები: სტატიკური სურათი, ანიმირებული GIF/WebP/APNG, ვიდეო (სტატიკური ან RTSP პირდაპირი ნაკადი), Lottie ანიმაცია</string>
     <string name="settings_launcher_wallpaper">ლაუნჩერის ფონი</string>
     <string name="settings_configure">კონფიგურაცია</string>
     <string name="settings_show_wallpapers">ფონების ჩვენება</string>

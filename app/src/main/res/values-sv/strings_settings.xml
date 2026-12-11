@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Zoomeffekt vid markering</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Format som stöds: stillbild, animerad GIF, video (statisk eller RTSP-direktsändning), Lottie-animering</string>
+    <string name="settings_wallpaper_desc">Format som stöds: stillbild, animerad GIF/WebP/APNG, video (statisk eller RTSP-direktsändning), Lottie-animering</string>
     <string name="settings_launcher_wallpaper">Appstartarens bakgrundsbild</string>
     <string name="settings_configure">Konfigurera</string>
     <string name="settings_show_wallpapers">Visa bakgrundsbilder</string>

@@ -36,6 +36,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.cygnusx1.qlauncher.R
+import org.cygnusx1.qlauncher.apps.image.FrameSequenceDecoder
 import org.cygnusx1.qlauncher.wallpaper.Wallpaper
 import org.cygnusx1.qlauncher.wallpaper.WallpaperType
 import org.cygnusx1.qlauncher.wallpaper.source.await
@@ -119,8 +120,8 @@ class DownloadCache(private val dir: File, private val client: OkHttpClient, pri
  * colours, and the bundled default. Videos are only checked and are decoded by the player.
  *
  * Before Android 9 there is no `ImageDecoder`: pictures go through `BitmapFactory` with the EXIF
- * orientation applied by hand, animated GIFs play through `Movie`, and animated WebP and APNG
- * show their first frame.
+ * orientation applied by hand, and animated GIFs play through `Movie`. APNG, and animated WebP
+ * below Android 10, play through [FrameSequenceDecoder] on every version.
  */
 class AndroidWallpaperLoader(
     private val context: Context,
@@ -206,7 +207,40 @@ class AndroidWallpaperLoader(
     }
 
     private suspend fun decodeImage(w: Wallpaper): WallpaperContent =
-        if (Build.VERSION.SDK_INT >= 28) decodeWithImageDecoder(w) else decodeWithBitmapFactory(w)
+        decodeFrameSequence(w) ?: if (Build.VERSION.SDK_INT >= 28) decodeWithImageDecoder(w) else decodeWithBitmapFactory(w)
+
+    /**
+     * An APNG, or an animated WebP below Android 10, played by the same frame decoder as card
+     * pictures ([FrameSequenceDecoder]), which Android's own decoder gets wrong or cannot
+     * animate. Null for every other picture, and for one too large for that decoder.
+     */
+    private suspend fun decodeFrameSequence(w: Wallpaper): WallpaperContent? {
+        val head = open(w.uri).use { readAtMost(it, FrameSequenceDecoder.HEAD_BYTES.toInt()) }
+        val kind = FrameSequenceDecoder.kindOf(head, Build.VERSION.SDK_INT) ?: return null
+        val bytes = open(w.uri).use { it.readBytes() }
+        // One the frame decoder cannot read goes to Android's decoder, which shows what it can.
+        val drawable = try {
+            FrameSequenceDecoder.play(bytes, kind, loopLimit = 0)
+        } catch (e: IOException) {
+            return null
+        }
+        val first = drawable.first
+        val (fw, fh) = DecodeSize.fitInside(first.width, first.height, FRAME_WIDTH, FRAME_HEIGHT)
+        val frame = first.scale(min(fw, first.width), min(fh, first.height))
+        return WallpaperContent.Animated(drawable, frame, first.width, first.height, SeedColors.extract(frame))
+    }
+
+    /** Up to [max] bytes from the start of [input]. */
+    private fun readAtMost(input: InputStream, max: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        while (out.size() < max) {
+            val n = input.read(buffer, 0, min(buffer.size, max - out.size()))
+            if (n < 0) break
+            out.write(buffer, 0, n)
+        }
+        return out.toByteArray()
+    }
 
     @RequiresApi(28)
     private suspend fun decodeWithImageDecoder(w: Wallpaper): WallpaperContent {

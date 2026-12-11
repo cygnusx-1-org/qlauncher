@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Odaklanınca yakınlaştırma efekti</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Desteklenen biçimler: sabit resim, hareketli GIF, video (statik veya RTSP canlı yayın), Lottie animasyonu</string>
+    <string name="settings_wallpaper_desc">Desteklenen biçimler: sabit resim, hareketli GIF/WebP/APNG, video (statik veya RTSP canlı yayın), Lottie animasyonu</string>
     <string name="settings_launcher_wallpaper">Başlatıcı duvar kağıdı</string>
     <string name="settings_configure">Yapılandır</string>
     <string name="settings_show_wallpapers">Duvar kağıtlarını göster</string>

@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">포커스 시 확대 효과</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">지원 형식: 정지 이미지, 애니메이션 GIF, 동영상(정적 또는 RTSP 라이브 스트림), Lottie 애니메이션</string>
+    <string name="settings_wallpaper_desc">지원 형식: 정지 이미지, 애니메이션 GIF/WebP/APNG, 동영상(정적 또는 RTSP 라이브 스트림), Lottie 애니메이션</string>
     <string name="settings_launcher_wallpaper">런처 배경화면</string>
     <string name="settings_configure">구성</string>
     <string name="settings_show_wallpapers">배경화면 표시</string>

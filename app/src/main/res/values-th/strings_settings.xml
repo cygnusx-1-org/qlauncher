@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">เอฟเฟกต์ซูมเมื่อโฟกัส</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">รูปแบบที่รองรับ: ภาพนิ่ง ภาพ GIF เคลื่อนไหว วิดีโอ (ไฟล์หรือสตรีมสด RTSP) ภาพเคลื่อนไหว Lottie</string>
+    <string name="settings_wallpaper_desc">รูปแบบที่รองรับ: ภาพนิ่ง ภาพ GIF/WebP/APNG เคลื่อนไหว วิดีโอ (ไฟล์หรือสตรีมสด RTSP) ภาพเคลื่อนไหว Lottie</string>
     <string name="settings_launcher_wallpaper">วอลเปเปอร์ของตัวเปิดแอป</string>
     <string name="settings_configure">กำหนดค่า</string>
     <string name="settings_show_wallpapers">แสดงวอลเปเปอร์</string>

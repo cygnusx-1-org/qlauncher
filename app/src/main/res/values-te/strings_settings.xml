@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">ఫోకస్ చేసినప్పుడు జూమ్ ఎఫెక్ట్</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">మద్దతు ఉన్న ఫార్మాట్‌లు: స్థిర చిత్రం, యానిమేటెడ్ GIF, వీడియో (స్టాటిక్ లేదా RTSP లైవ్ స్ట్రీమ్), Lottie యానిమేషన్</string>
+    <string name="settings_wallpaper_desc">మద్దతు ఉన్న ఫార్మాట్‌లు: స్థిర చిత్రం, యానిమేటెడ్ GIF/WebP/APNG, వీడియో (స్టాటిక్ లేదా RTSP లైవ్ స్ట్రీమ్), Lottie యానిమేషన్</string>
     <string name="settings_launcher_wallpaper">లాంచర్ వాల్‌పేపర్</string>
     <string name="settings_configure">కాన్ఫిగర్ చేయండి</string>
     <string name="settings_show_wallpapers">వాల్‌పేపర్‌లను చూపండి</string>

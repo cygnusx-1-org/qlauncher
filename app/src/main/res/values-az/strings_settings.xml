@@ -113,7 +113,7 @@
     <string name="settings_zoom_focus">Fokusda böyütmə effekti</string>
 
     <!-- Wallpaper -->
-    <string name="settings_wallpaper_desc">Dəstəklənən formatlar: statik şəkil, animasiyalı GIF, video (statik və ya RTSP canlı yayım), Lottie animasiyası</string>
+    <string name="settings_wallpaper_desc">Dəstəklənən formatlar: statik şəkil, animasiyalı GIF/WebP/APNG, video (statik və ya RTSP canlı yayım), Lottie animasiyası</string>
     <string name="settings_launcher_wallpaper">Başladıcı divar kağızı</string>
     <string name="settings_configure">Konfiqurasiya et</string>
     <string name="settings_show_wallpapers">Divar kağızlarını göstər</string>
