@@ -9,11 +9,14 @@
 package org.cygnusx1.qlauncher
 
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -47,6 +50,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.AnnotatedString
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -104,8 +108,10 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
     private var easterEgg by mutableStateOf(false)
     private val clock = MutableStateFlow(AnnotatedString(""))
     private val network = MutableStateFlow<String?>(null)
+    private val wifiOn = MutableStateFlow(false)
     private var lastBack = 0L
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var wifiReceiver: BroadcastReceiver? = null
     private var lastPause = 0L
     private var isResumed = false
     private var permissionCallback: (() -> Unit)? = null
@@ -176,6 +182,7 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
         handleIntent(intent, fresh = true)
         startClock()
         watchNetwork()
+        watchWifi()
 
         lifecycleScope.launch {
             container.settings.settings.collect { s ->
@@ -190,6 +197,7 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
             val rows by controller.rows.collectAsStateWithLifecycle()
             val clockText by clock.collectAsStateWithLifecycle()
             val net by network.collectAsStateWithLifecycle()
+            val wifiEnabled by wifiOn.collectAsStateWithLifecycle()
             val isIdle by idle.isIdle.collectAsStateWithLifecycle()
             val notifications = controller.sources.notifications
             val notifCount = notifications?.notifications?.collectAsStateWithLifecycle()?.value?.size ?: 0
@@ -214,13 +222,14 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
             val status = StatusBarInfo(
                 buttons = buildList {
                     if (wallpaperLink) add(StatusButton.WallpaperInfo)
-                    if (settings[Keys.StatusBar.showConnectivity] && net != null) add(StatusButton.Connectivity)
+                    // With Wi-Fi on but no network joined it stays, as an empty Wi-Fi icon that opens the Wi-Fi settings.
+                    if (settings[Keys.StatusBar.showConnectivity] && (net != null || wifiEnabled)) add(StatusButton.Connectivity)
                     if (settings[Keys.StatusBar.showNotifications] && notifAccess && (notifCount > 0 || !settings[Keys.StatusBar.autohideNotifications])) add(StatusButton.Notifications)
                     if (settings[Keys.StatusBar.showSettings]) add(StatusButton.Settings)
                 },
                 showClock = settings[Keys.Clock.show],
                 clock = clockText,
-                connectivityIcon = net ?: "wifi_off",
+                connectivityIcon = net ?: "signal_wifi_0_bar",
                 notificationCount = notifCount,
             )
 
@@ -651,7 +660,7 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
             val internet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             return when {
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "settings_ethernet"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> if (internet) "wifi" else "wifi_off"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> if (internet) "wifi" else "signal_wifi_bad"
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "signal_cellular_alt"
                 else -> "lan"
             }
@@ -670,9 +679,26 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
         networkCallback = callback
     }
 
+    /** Whether the Wi-Fi radio is on, connected or not; a TV without Wi-Fi never reports it on. */
+    private fun watchWifi() {
+        val wm = applicationContext.getSystemService(WifiManager::class.java) ?: return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                wifiOn.value = intent.getIntExtra(WifiManager.EXTRA_WIFI_STATE, WifiManager.WIFI_STATE_UNKNOWN) == WifiManager.WIFI_STATE_ENABLED
+            }
+        }
+        // A system broadcast, so it still arrives on a receiver that isn't exported.
+        ContextCompat.registerReceiver(this, receiver, IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        wifiReceiver = receiver
+        // Read after registering: a change from here on reaches the receiver, so none falls in between.
+        wifiOn.value = runCatching { wm.isWifiEnabled }.getOrDefault(false)
+    }
+
     override fun onDestroy() {
         networkCallback?.let { cb -> runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
         networkCallback = null
+        wifiReceiver?.let { r -> runCatching { unregisterReceiver(r) } }
+        wifiReceiver = null
         super.onDestroy()
     }
 
