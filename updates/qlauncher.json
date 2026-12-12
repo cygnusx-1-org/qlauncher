@@ -1,13 +1,20 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.6/QLauncher_0.1.6_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.6/QLauncher_0.1.6_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.5/QLauncher_0.1.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.6/QLauncher_0.1.6_armeabi-v7a.apk"
+    ]
+  },
+  "0.1.6": {
+    "versionCode": 1,
+    "changelog": [
+      "Fixed Video wallpaper stops after the first time it plays and stays paused #7",
+      "Fixed glow icon pack behaves differently in qlauncher #8"
     ]
   },
   "0.1.5": {
