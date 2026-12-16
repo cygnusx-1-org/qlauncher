@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit po meri</string>
     <string name="wp_custom_subreddit_hint">Več imen, ločenih z +</string>
+    <string name="wp_apod_pictures">Slike</string>
+    <string name="wp_apod_recent">Zadnji dnevi</string>
+    <string name="wp_apod_follow_day">Sledi dnevu</string>
     <string name="wp_folder">Mapa</string>
     <string name="wp_folder_choose">Izberi mapo</string>
     <string name="wp_media">Predstavnostna datoteka</string>

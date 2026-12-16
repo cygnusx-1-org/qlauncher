@@ -294,6 +294,9 @@
     <string name="wp_subreddit">సబ్‌రెడిట్</string>
     <string name="wp_custom_subreddit">అనుకూల సబ్‌రెడిట్</string>
     <string name="wp_custom_subreddit_hint">+ గుర్తుతో వేరు చేసిన అనేక పేర్లు</string>
+    <string name="wp_apod_pictures">చిత్రాలు</string>
+    <string name="wp_apod_recent">ఇటీవలి రోజులు</string>
+    <string name="wp_apod_follow_day">రోజును అనుసరించు</string>
     <string name="wp_folder">ఫోల్డర్</string>
     <string name="wp_folder_choose">ఫోల్డర్‌ను ఎంచుకోండి</string>
     <string name="wp_media">మీడియా ఫైల్</string>

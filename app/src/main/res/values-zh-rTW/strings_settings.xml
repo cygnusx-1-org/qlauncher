@@ -294,6 +294,9 @@
     <string name="wp_subreddit">子版</string>
     <string name="wp_custom_subreddit">自訂子版</string>
     <string name="wp_custom_subreddit_hint">多個名稱之間以 + 分隔</string>
+    <string name="wp_apod_pictures">圖片</string>
+    <string name="wp_apod_recent">最近幾天</string>
+    <string name="wp_apod_follow_day">跟隨當天</string>
     <string name="wp_folder">資料夾</string>
     <string name="wp_folder_choose">選擇資料夾</string>
     <string name="wp_media">媒體檔案</string>

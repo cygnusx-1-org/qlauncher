@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit personalitzat</string>
     <string name="wp_custom_subreddit_hint">Diversos noms separats amb +</string>
+    <string name="wp_apod_pictures">Imatges</string>
+    <string name="wp_apod_recent">Dies recents</string>
+    <string name="wp_apod_follow_day">Segueix el dia</string>
     <string name="wp_folder">Carpeta</string>
     <string name="wp_folder_choose">Tria una carpeta</string>
     <string name="wp_media">Fitxer multimèdia</string>

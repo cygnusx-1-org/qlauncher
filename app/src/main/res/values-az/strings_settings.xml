@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Fərdi subreddit</string>
     <string name="wp_custom_subreddit_hint">+ ilə ayrılmış bir neçə ad</string>
+    <string name="wp_apod_pictures">Şəkillər</string>
+    <string name="wp_apod_recent">Son günlər</string>
+    <string name="wp_apod_follow_day">Günü izlə</string>
     <string name="wp_folder">Qovluq</string>
     <string name="wp_folder_choose">Qovluq seçin</string>
     <string name="wp_media">Media faylı</string>

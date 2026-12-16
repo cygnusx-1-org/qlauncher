@@ -66,6 +66,7 @@ import org.cygnusx1.qlauncher.wallpaper.source.DynamicColorsProvider
 import org.cygnusx1.qlauncher.wallpaper.source.FocusedProgramProvider
 import org.cygnusx1.qlauncher.wallpaper.source.FolderProvider
 import org.cygnusx1.qlauncher.wallpaper.source.MediaFileProvider
+import org.cygnusx1.qlauncher.wallpaper.source.NasaApodProvider
 import org.cygnusx1.qlauncher.wallpaper.source.NoneProvider
 import org.cygnusx1.qlauncher.wallpaper.source.NowPlayingProvider
 import org.cygnusx1.qlauncher.wallpaper.source.ProviderException
@@ -159,6 +160,7 @@ class WallpaperModule(private val container: AppContainer) {
         RandomProgramProvider { programSourceFlow.value },
         NowPlayingProvider { notificationSourceFlow.value },
         WikimediaProvider(container.okHttp, File(app.cacheDir, "wallpaper")),
+        NasaApodProvider(container.okHttp, File(app.cacheDir, "wallpaper")),
         RedditProvider(redditApi, redditTokens.username, redditCache) {
             val s = settings.current
             RedditFilter(
@@ -194,6 +196,7 @@ class WallpaperModule(private val container: AppContainer) {
         WallpaperProviders.NONE to R.string.wallpaper_provider_none,
         WallpaperProviders.REDDIT to R.string.wallpaper_provider_reddit,
         WallpaperProviders.WIKIMEDIA to R.string.wallpaper_provider_wikimedia,
+        WallpaperProviders.NASA_APOD to R.string.wallpaper_provider_nasa_apod,
         WallpaperProviders.DYNAMIC_COLORS to R.string.wallpaper_provider_dynamic_colors,
         WallpaperProviders.DEFAULT to R.string.wallpaper_provider_default,
         WallpaperProviders.MEDIA_FILE to R.string.wallpaper_provider_media_file,
@@ -436,7 +439,8 @@ class WallpaperModule(private val container: AppContainer) {
                 }
             }.getOrNull()
         }
-        val stored = if (local != null) w.copy(uri = Uri.fromFile(local).toString()) else if (w.uri.startsWith("rtsp")) w else return false
+        // anyFormat belongs to the source the picture came from (NASA APOD), not to a Media file.
+        val stored = if (local != null) w.copy(uri = Uri.fromFile(local).toString(), anyFormat = false) else if (w.uri.startsWith("rtsp")) w else return false
         useAsMediaFile(stored)
         return true
     }

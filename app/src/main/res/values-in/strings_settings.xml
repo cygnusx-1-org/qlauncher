@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit kustom</string>
     <string name="wp_custom_subreddit_hint">Beberapa nama dipisahkan dengan +</string>
+    <string name="wp_apod_pictures">Gambar</string>
+    <string name="wp_apod_recent">Hari-hari terakhir</string>
+    <string name="wp_apod_follow_day">Ikuti hari ini</string>
     <string name="wp_folder">Folder</string>
     <string name="wp_folder_choose">Pilih folder</string>
     <string name="wp_media">File media</string>

@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subredditas</string>
     <string name="wp_custom_subreddit">Pasirinktinis subredditas</string>
     <string name="wp_custom_subreddit_hint">Keli pavadinimai, atskirti ženklu +</string>
+    <string name="wp_apod_pictures">Paveikslėliai</string>
+    <string name="wp_apod_recent">Pastarosios dienos</string>
+    <string name="wp_apod_follow_day">Sekti dieną</string>
     <string name="wp_folder">Aplankas</string>
     <string name="wp_folder_choose">Pasirinkite aplanką</string>
     <string name="wp_media">Medijos failas</string>

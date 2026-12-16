@@ -53,7 +53,7 @@ sealed interface Placement {
  * A picture is the *wrong format* when it is portrait or square (width ÷ height ≤ 1) or narrower
  * than *Minimum accepted width*. Unless the resolved display mode is one of the two *Fit center*
  * modes, such a picture is drawn with *In case of bad ratio/quality* instead, whose first choice
- * (0) skips it.
+ * (0) skips it. A wallpaper that accepts any format skips that check and keeps the resolved mode.
  */
 object Acceptance {
     /** *In case of bad ratio/quality* value 0. */
@@ -77,6 +77,7 @@ object Acceptance {
      *
      * @param wrongFormatSetting the *In case of bad ratio/quality* value: 0 Skip, else a display
      *   mode in the setting's numbering.
+     * @param anyFormat the wallpaper's [Wallpaper.anyFormat][org.cygnusx1.qlauncher.wallpaper.Wallpaper.anyFormat].
      */
     fun place(
         width: Int,
@@ -85,9 +86,10 @@ object Acceptance {
         wrongFormatSetting: Int,
         minAcceptedWidth: Int,
         wallpaperMode: Int = WallpaperDisplayModes.DEFAULT,
+        anyFormat: Boolean = false,
     ): Placement {
         val base = baseMode(displayModeSetting, wallpaperMode)
-        if (base.isFit || !isWrongFormat(width, height, minAcceptedWidth)) return Placement.Draw(base, wrongFormat = false)
+        if (anyFormat || base.isFit || !isWrongFormat(width, height, minAcceptedWidth)) return Placement.Draw(base, wrongFormat = false)
         if (wrongFormatSetting == WRONG_FORMAT_SKIP) return Placement.Skip
         val mode = DisplayMode.fromSetting(wrongFormatSetting).takeIf { it != DisplayMode.AUTOMATIC } ?: DisplayMode.CROP
         return Placement.Draw(mode, wrongFormat = true)
@@ -111,7 +113,8 @@ object Acceptance {
         minAcceptedWidth: Int,
         wallpaperMode: Int = WallpaperDisplayModes.DEFAULT,
         picked: Boolean = false,
-    ): DisplayMode = when (val p = place(width, height, displayModeSetting, wrongFormatSetting, minAcceptedWidth, wallpaperMode)) {
+        anyFormat: Boolean = false,
+    ): DisplayMode = when (val p = place(width, height, displayModeSetting, wrongFormatSetting, minAcceptedWidth, wallpaperMode, anyFormat)) {
         is Placement.Draw -> p.mode
         Placement.Skip -> if (picked) baseMode(displayModeSetting, wallpaperMode) else SKIP_FALLBACK
     }

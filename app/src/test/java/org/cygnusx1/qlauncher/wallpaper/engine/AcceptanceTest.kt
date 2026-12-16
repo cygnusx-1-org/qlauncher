@@ -64,6 +64,17 @@ class AcceptanceTest {
     }
 
     @Test
+    fun anyFormatKeepsTheResolvedModeWhateverThePolicy() {
+        val fit = DisplayMode.FIT_CENTER.ordinal
+        // Portrait and square, under Skip and under a Fit center policy: still cropped.
+        assertEquals(Placement.Draw(DisplayMode.CROP, false), Acceptance.place(1080, 1920, auto, skip, 800, WallpaperDisplayModes.CROP, anyFormat = true))
+        assertEquals(Placement.Draw(DisplayMode.CROP, false), Acceptance.place(4000, 4000, auto, fit, 800, WallpaperDisplayModes.CROP, anyFormat = true))
+        assertEquals(DisplayMode.CROP, Acceptance.drawMode(1080, 1920, auto, skip, 800, WallpaperDisplayModes.CROP, anyFormat = true))
+        // A display mode chosen in the settings still wins.
+        assertEquals(DisplayMode.FIT_CENTER, Acceptance.drawMode(1080, 1920, fit, skip, 800, WallpaperDisplayModes.CROP, anyFormat = true))
+    }
+
+    @Test
     fun drawModeBlursSkippedPicturesUnlessPicked() {
         assertEquals(DisplayMode.BLUR, Acceptance.drawMode(1080, 1920, auto, skip, 800))
         assertEquals(DisplayMode.CROP, Acceptance.drawMode(1080, 1920, auto, skip, 800, picked = true))

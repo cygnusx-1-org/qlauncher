@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Pielāgots subreddit</string>
     <string name="wp_custom_subreddit_hint">Vairāki nosaukumi, atdalīti ar +</string>
+    <string name="wp_apod_pictures">Attēli</string>
+    <string name="wp_apod_recent">Pēdējās dienas</string>
+    <string name="wp_apod_follow_day">Sekot dienai</string>
     <string name="wp_folder">Mape</string>
     <string name="wp_folder_choose">Izvēlēties mapi</string>
     <string name="wp_media">Multivides fails</string>

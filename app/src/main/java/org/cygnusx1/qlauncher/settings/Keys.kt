@@ -19,15 +19,20 @@ import org.cygnusx1.qlauncher.settings.Badge.Experimental as Xp
  */
 @Suppress("MemberVisibilityCanBePrivate")
 object Keys {
+    /**
+     * Filled by each group's initialiser, on whichever thread first touches the group: at start
+     * the main thread and the automatic backup (through [registry]) can do so at once, so every
+     * access holds the list's lock.
+     */
     private val all = mutableListOf<SettingKey<*>>()
 
-    private fun <K : SettingKey<*>> K.reg(): K = also { all += it }
+    private fun <K : SettingKey<*>> K.reg(): K = also { synchronized(all) { all += it } }
 
     /** Every registered key, in declaration order. */
     val registry: List<SettingKey<*>> by lazy {
         // Touch every group so their keys register.
         listOf(Internal, General, Parental, Power, Remote, Service, Look, Font, Wallpaper, Cards, Focus, Program, Categories, Idle, LeftHeaders, StatusBar, Clock)
-        all.toList()
+        synchronized(all) { all.toList() }
     }
 
     val byName: Map<String, SettingKey<*>> by lazy { registry.associateBy { it.name } }
@@ -314,4 +319,7 @@ object WallpaperProviders {
     const val NOW_PLAYING = "b7ac18ab-d18d-4587-8ed7-50af45541033"
     const val WIKIMEDIA = "5b0f1c1e-6c3a-4a0e-9d7b-2f6d3c8e7a41"
     const val REDDIT = "eea7a685-d68f-4fb5-b46e-b4897af5413f"
+
+    /** QLauncher's own: Projectivy has no APOD source. */
+    const val NASA_APOD = "8616cc13-f8dc-45ec-8e41-c570a125e1ce"
 }

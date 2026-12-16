@@ -294,6 +294,9 @@
     <string name="wp_subreddit">انجمن Reddit</string>
     <string name="wp_custom_subreddit">انجمن سفارشی</string>
     <string name="wp_custom_subreddit_hint">چند نام که با + از هم جدا شده‌اند</string>
+    <string name="wp_apod_pictures">تصاویر</string>
+    <string name="wp_apod_recent">روزهای اخیر</string>
+    <string name="wp_apod_follow_day">دنبال کردن روز</string>
     <string name="wp_folder">پوشه</string>
     <string name="wp_folder_choose">انتخاب پوشه</string>
     <string name="wp_media">فایل رسانه</string>

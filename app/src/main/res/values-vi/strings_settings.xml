@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit tùy chỉnh</string>
     <string name="wp_custom_subreddit_hint">Nhiều tên, phân tách bằng +</string>
+    <string name="wp_apod_pictures">Hình ảnh</string>
+    <string name="wp_apod_recent">Những ngày gần đây</string>
+    <string name="wp_apod_follow_day">Theo ngày</string>
     <string name="wp_folder">Thư mục</string>
     <string name="wp_folder_choose">Chọn thư mục</string>
     <string name="wp_media">Tệp đa phương tiện</string>

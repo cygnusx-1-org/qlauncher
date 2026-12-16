@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Vlastný subreddit</string>
     <string name="wp_custom_subreddit_hint">Viac názvov oddelených znakom +</string>
+    <string name="wp_apod_pictures">Obrázky</string>
+    <string name="wp_apod_recent">Posledné dni</string>
+    <string name="wp_apod_follow_day">Sledovať deň</string>
     <string name="wp_folder">Priečinok</string>
     <string name="wp_folder_choose">Vybrať priečinok</string>
     <string name="wp_media">Mediálny súbor</string>

@@ -294,6 +294,9 @@
     <string name="wp_subreddit">सबरेडिट</string>
     <string name="wp_custom_subreddit">कस्टम सबरेडिट</string>
     <string name="wp_custom_subreddit_hint">कई नाम, + से अलग किए हुए</string>
+    <string name="wp_apod_pictures">चित्र</string>
+    <string name="wp_apod_recent">हाल के दिन</string>
+    <string name="wp_apod_follow_day">दिन के साथ चलें</string>
     <string name="wp_folder">फ़ोल्डर</string>
     <string name="wp_folder_choose">कोई फ़ोल्डर चुनें</string>
     <string name="wp_media">मीडिया फ़ाइल</string>

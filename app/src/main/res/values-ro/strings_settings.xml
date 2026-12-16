@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit personalizat</string>
     <string name="wp_custom_subreddit_hint">Mai multe nume separate prin +</string>
+    <string name="wp_apod_pictures">Imagini</string>
+    <string name="wp_apod_recent">Zilele recente</string>
+    <string name="wp_apod_follow_day">Urmează ziua</string>
     <string name="wp_folder">Dosar</string>
     <string name="wp_folder_choose">Alegeți un dosar</string>
     <string name="wp_media">Fișier media</string>

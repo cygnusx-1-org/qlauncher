@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">საკუთარი subreddit</string>
     <string name="wp_custom_subreddit_hint">რამდენიმე სახელი, გამოყოფილი +-ით</string>
+    <string name="wp_apod_pictures">სურათები</string>
+    <string name="wp_apod_recent">ბოლო დღეები</string>
+    <string name="wp_apod_follow_day">დღის მიყოლა</string>
     <string name="wp_folder">საქაღალდე</string>
     <string name="wp_folder_choose">აირჩიეთ საქაღალდე</string>
     <string name="wp_media">მედიაფაილი</string>

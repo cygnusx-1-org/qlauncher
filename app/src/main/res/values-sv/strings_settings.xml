@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Egen subreddit</string>
     <string name="wp_custom_subreddit_hint">Flera namn åtskilda med +</string>
+    <string name="wp_apod_pictures">Bilder</string>
+    <string name="wp_apod_recent">Senaste dagarna</string>
+    <string name="wp_apod_follow_day">Följ dagen</string>
     <string name="wp_folder">Mapp</string>
     <string name="wp_folder_choose">Välj en mapp</string>
     <string name="wp_media">Mediefil</string>

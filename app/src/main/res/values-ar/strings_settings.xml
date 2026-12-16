@@ -294,6 +294,9 @@
     <string name="wp_subreddit">مجتمع Reddit</string>
     <string name="wp_custom_subreddit">مجتمع مخصّص</string>
     <string name="wp_custom_subreddit_hint">عدة أسماء مفصولة بعلامة +</string>
+    <string name="wp_apod_pictures">الصور</string>
+    <string name="wp_apod_recent">الأيام الأخيرة</string>
+    <string name="wp_apod_follow_day">متابعة اليوم</string>
     <string name="wp_folder">المجلد</string>
     <string name="wp_folder_choose">اختيار مجلد</string>
     <string name="wp_media">ملف الوسائط</string>

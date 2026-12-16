@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Kohandatud subreddit</string>
     <string name="wp_custom_subreddit_hint">Mitu nime, eraldatud märgiga +</string>
+    <string name="wp_apod_pictures">Pildid</string>
+    <string name="wp_apod_recent">Viimased päevad</string>
+    <string name="wp_apod_follow_day">Järgi päeva</string>
     <string name="wp_folder">Kaust</string>
     <string name="wp_folder_choose">Vali kaust</string>
     <string name="wp_media">Meediafail</string>

@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Subreddit personalizado</string>
     <string name="wp_custom_subreddit_hint">Vários nomes separados por +</string>
+    <string name="wp_apod_pictures">Imagens</string>
+    <string name="wp_apod_recent">Dias recentes</string>
+    <string name="wp_apod_follow_day">Acompanhar o dia</string>
     <string name="wp_folder">Pasta</string>
     <string name="wp_folder_choose">Escolher uma pasta</string>
     <string name="wp_media">Arquivo de mídia</string>

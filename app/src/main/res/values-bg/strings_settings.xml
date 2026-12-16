@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Субредит</string>
     <string name="wp_custom_subreddit">Собствен субредит</string>
     <string name="wp_custom_subreddit_hint">Няколко имена, разделени с +</string>
+    <string name="wp_apod_pictures">Снимки</string>
+    <string name="wp_apod_recent">Последните дни</string>
+    <string name="wp_apod_follow_day">Следвай деня</string>
     <string name="wp_folder">Папка</string>
     <string name="wp_folder_choose">Изберете папка</string>
     <string name="wp_media">Медиен файл</string>

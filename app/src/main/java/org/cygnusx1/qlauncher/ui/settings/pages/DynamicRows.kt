@@ -188,7 +188,7 @@ object WallpaperPage {
 
     /** Providers with a Configure page. */
     @Volatile var hasConfigure: (String) -> Boolean = { id ->
-        id in setOf(WallpaperProviders.FOLDER, WallpaperProviders.MEDIA_FILE, WallpaperProviders.THEME, WallpaperProviders.REDDIT, WallpaperProviders.WIKIMEDIA)
+        id in setOf(WallpaperProviders.FOLDER, WallpaperProviders.MEDIA_FILE, WallpaperProviders.THEME, WallpaperProviders.REDDIT, WallpaperProviders.WIKIMEDIA, WallpaperProviders.NASA_APOD)
     }
 
     fun page(env: PageEnv): Page = Page(

@@ -294,6 +294,9 @@
     <string name="wp_subreddit">サブレディット</string>
     <string name="wp_custom_subreddit">カスタムサブレディット</string>
     <string name="wp_custom_subreddit_hint">複数の名前は + で区切ります</string>
+    <string name="wp_apod_pictures">画像</string>
+    <string name="wp_apod_recent">最近の日</string>
+    <string name="wp_apod_follow_day">その日に合わせる</string>
     <string name="wp_folder">フォルダ</string>
     <string name="wp_folder_choose">フォルダを選択</string>
     <string name="wp_media">メディアファイル</string>

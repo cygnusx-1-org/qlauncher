@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Özel subreddit</string>
     <string name="wp_custom_subreddit_hint">+ ile ayrılmış birkaç ad</string>
+    <string name="wp_apod_pictures">Resimler</string>
+    <string name="wp_apod_recent">Son günler</string>
+    <string name="wp_apod_follow_day">Günü takip et</string>
     <string name="wp_folder">Klasör</string>
     <string name="wp_folder_choose">Bir klasör seçin</string>
     <string name="wp_media">Medya dosyası</string>

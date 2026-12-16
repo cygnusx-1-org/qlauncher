@@ -97,6 +97,9 @@ object WallpaperDisplayModes {
  * @property actionUri an intent URI to launch from the wallpaper (Random program).
  * @property width original width in pixels, 0 when unknown.
  * @property height original height in pixels, 0 when unknown.
+ * @property anyFormat true when the picture is drawn with the resolved display mode whatever its
+ *   format, without *In case of bad ratio/quality*: its source's pictures come in every shape
+ *   (NASA APOD).
  */
 @Serializable
 data class Wallpaper(
@@ -110,6 +113,7 @@ data class Wallpaper(
     val actionUri: String? = null,
     val width: Int = 0,
     val height: Int = 0,
+    val anyFormat: Boolean = false,
 ) {
     /** True for the same picture, whatever metadata came with it. */
     fun sameAs(other: Wallpaper?): Boolean = other != null && other.uri == uri && other.type == type

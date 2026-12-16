@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Сабреддит</string>
     <string name="wp_custom_subreddit">Свой сабреддит</string>
     <string name="wp_custom_subreddit_hint">Несколько названий через +</string>
+    <string name="wp_apod_pictures">Изображения</string>
+    <string name="wp_apod_recent">Последние дни</string>
+    <string name="wp_apod_follow_day">Следовать за днём</string>
     <string name="wp_folder">Папка</string>
     <string name="wp_folder_choose">Выбрать папку</string>
     <string name="wp_media">Медиафайл</string>

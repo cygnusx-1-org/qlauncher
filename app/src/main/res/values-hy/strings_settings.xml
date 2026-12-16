@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Reddit համայնք</string>
     <string name="wp_custom_subreddit">Անհատական համայնք</string>
     <string name="wp_custom_subreddit_hint">Մի քանի անուն՝ բաժանված + նշանով</string>
+    <string name="wp_apod_pictures">Նկարներ</string>
+    <string name="wp_apod_recent">Վերջին օրերը</string>
+    <string name="wp_apod_follow_day">Հետևել օրվան</string>
     <string name="wp_folder">Թղթապանակ</string>
     <string name="wp_folder_choose">Ընտրել թղթապանակ</string>
     <string name="wp_media">Մեդիաֆայլ</string>

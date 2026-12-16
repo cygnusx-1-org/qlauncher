@@ -1,0 +1,90 @@
+[
+  {
+    "post_id": 1001,
+    "date": "2026-12-16",
+    "title": "Example&#8217;s Nebula",
+    "explanation": "A made-up nebula for the parser tests.",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/Example_Nebula.jpg",
+    "url": "https://science.nasa.gov/image-article/apod-2026-december-16-examples-nebula/",
+    "permalink": "https://science.nasa.gov/image-article/apod-2026-december-16-examples-nebula/",
+    "copyright": "<a href=\"https://example.org/photographer\">Example Photographer</a>",
+    "credit": "<a href=\"https://example.org/photographer\">Example Photographer</a>",
+    "alt": "A nebula.",
+    "basic_html": "<p>A made-up nebula.</p>",
+    "basic_html_url": "https://science.nasa.gov/wp-json/wp/v2/apod-basic/261216/html"
+  },
+  {
+    "post_id": 1002,
+    "date": "2026-12-15",
+    "title": "Rings in False Colour",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/rings.png",
+    "permalink": "https://science.nasa.gov/image-article/apod-2026-december-15-rings-in-false-colour/",
+    "copyright": null,
+    "credit": "Image: <a href=\"https://www.nasa.gov/\">NASA</a>, <a href=\"https://www.esa.int/\">ESA</a>;"
+  },
+  {
+    "post_id": 1003,
+    "date": "2026-12-14",
+    "title": "A Video Day",
+    "media_type": "video",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/video_still.jpg",
+    "permalink": "https://science.nasa.gov/image-article/apod-2026-december-14-a-video-day/",
+    "copyright": "Example Studio"
+  },
+  {
+    "post_id": 1004,
+    "date": "2026-12-13",
+    "title": "No Full-Size Picture",
+    "media_type": "image",
+    "hdurl": "",
+    "permalink": "https://science.nasa.gov/image-article/apod-2026-december-13-no-full-size-picture/"
+  },
+  {
+    "post_id": 1005,
+    "date": "2026-12-12",
+    "title": "Plain HTTP",
+    "media_type": "image",
+    "hdurl": "http://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/plain.jpg"
+  },
+  {
+    "post_id": 1006,
+    "date": "2026-12-11",
+    "title": "Placeholder",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/nasa-logo-web-rgb.jpg"
+  },
+  {
+    "post_id": 1007,
+    "date": "2026-12-10",
+    "title": "Spinning Asteroid",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/asteroid_spin.gif",
+    "permalink": "https://science.nasa.gov/image-article/apod-2026-december-10-spinning-asteroid/",
+    "copyright": "Example Observatory"
+  },
+  {
+    "post_id": 1008,
+    "date": "2026-12-09",
+    "title": "A TIFF Original",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/scan.tif"
+  },
+  {
+    "post_id": 1009,
+    "date": "2026-12-08",
+    "title": "From the Old Archive",
+    "media_type": "image",
+    "hdurl": "https://apod.nasa.gov/apod/image/2612/OldArchive_4000.jpg",
+    "permalink": "http://apod.nasa.gov/apod/ap261208.html",
+    "credit": "Example Archivist"
+  },
+  {
+    "post_id": 1010,
+    "date": "2026-12-07",
+    "media_type": "image",
+    "hdurl": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/Long_Credit.JPEG?cache=1",
+    "copyright": "Image: <a href=\"https://example.org/a\">Example Space Agency</a>, <a href=\"https://example.org/b\">Example Institute</a>; Processing: A. Very Long Name &amp; Friends of the Example Telescope Team"
+  }
+]

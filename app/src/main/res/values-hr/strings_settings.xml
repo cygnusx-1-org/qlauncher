@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Prilagođeni subreddit</string>
     <string name="wp_custom_subreddit_hint">Više naziva odvojenih znakom +</string>
+    <string name="wp_apod_pictures">Slike</string>
+    <string name="wp_apod_recent">Nedavni dani</string>
+    <string name="wp_apod_follow_day">Prati dan</string>
     <string name="wp_folder">Mapa</string>
     <string name="wp_folder_choose">Odaberi mapu</string>
     <string name="wp_media">Medijska datoteka</string>

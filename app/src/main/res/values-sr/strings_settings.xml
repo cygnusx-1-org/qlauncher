@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Сабредит</string>
     <string name="wp_custom_subreddit">Прилагођени сабредит</string>
     <string name="wp_custom_subreddit_hint">Више назива раздвојених знаком +</string>
+    <string name="wp_apod_pictures">Слике</string>
+    <string name="wp_apod_recent">Последњи дани</string>
+    <string name="wp_apod_follow_day">Прати дан</string>
     <string name="wp_folder">Фасцикла</string>
     <string name="wp_folder_choose">Изаберите фасциклу</string>
     <string name="wp_media">Медијска датотека</string>

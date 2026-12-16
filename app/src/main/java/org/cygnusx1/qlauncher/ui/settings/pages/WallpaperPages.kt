@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.R
@@ -37,6 +38,7 @@ import org.cygnusx1.qlauncher.ui.settings.model.text
 import org.cygnusx1.qlauncher.wallpaper.WallpaperModule
 import org.cygnusx1.qlauncher.wallpaper.reddit.RedditPreset
 import org.cygnusx1.qlauncher.wallpaper.reddit.RedditPresets
+import org.cygnusx1.qlauncher.wallpaper.source.NasaApodMode
 import org.cygnusx1.qlauncher.wallpaper.source.WikimediaCategory
 import org.cygnusx1.qlauncher.util.DocumentPickers
 
@@ -49,6 +51,8 @@ object WallpaperPages {
         val redditCustom: StateFlow<String> = m.redditCustomSubreddits().stateIn(scope, SharingStarted.Eagerly, "")
         val folder: StateFlow<String> = m.paramsFlow(WallpaperProviders.FOLDER).stateIn(scope, SharingStarted.Eagerly, "")
         val media: StateFlow<String> = m.paramsFlow(WallpaperProviders.MEDIA_FILE).stateIn(scope, SharingStarted.Eagerly, "")
+        val apodMode: StateFlow<NasaApodMode> = m.paramsFlow(WallpaperProviders.NASA_APOD).map { NasaApodMode.of(it) }
+            .stateIn(scope, SharingStarted.Eagerly, NasaApodMode.RECENT)
     }
 
     @Volatile private var state: State? = null
@@ -66,7 +70,7 @@ object WallpaperPages {
             m.controller.status.value[id]?.count ?: m.controller.items.value.size
         }
         WallpaperPage.hasConfigure = { id ->
-            id in setOf(WallpaperProviders.FOLDER, WallpaperProviders.MEDIA_FILE, WallpaperProviders.THEME, WallpaperProviders.REDDIT, WallpaperProviders.WIKIMEDIA) ||
+            id in setOf(WallpaperProviders.FOLDER, WallpaperProviders.MEDIA_FILE, WallpaperProviders.THEME, WallpaperProviders.REDDIT, WallpaperProviders.WIKIMEDIA, WallpaperProviders.NASA_APOD) ||
                 m.providers.value.firstOrNull { it.id == id }?.settingsActivity != null
         }
         WallpaperPage.selectSource = { env, id ->
@@ -103,6 +107,17 @@ object WallpaperPages {
                     enabled = { _ -> st.wikiCategory.value == WikimediaCategory.CUSTOM },
                     value = { _ -> st.wikiCustom.value },
                     onCommit = { v -> m.setWikimediaCustomSearch(v) },
+                ),
+                statusRow,
+                showWallpapers,
+            )
+            WallpaperProviders.NASA_APOD -> listOf(
+                Row.Dropdown(
+                    "wp_apod_pictures", text(R.string.wp_apod_pictures),
+                    options = { _ -> NasaApodMode.entries.map { Option(text(it.labelRes)) } },
+                    selected = { _ -> NasaApodMode.entries.indexOf(st.apodMode.value) },
+                    onSelect = { i -> m.setParams(WallpaperProviders.NASA_APOD, NasaApodMode.entries[i].param) },
+                    icon = "today",
                 ),
                 statusRow,
                 showWallpapers,

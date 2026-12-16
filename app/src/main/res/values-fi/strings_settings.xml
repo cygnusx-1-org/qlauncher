@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Oma subreddit</string>
     <string name="wp_custom_subreddit_hint">Useita nimiä +-merkillä erotettuina</string>
+    <string name="wp_apod_pictures">Kuvat</string>
+    <string name="wp_apod_recent">Viime päivät</string>
+    <string name="wp_apod_follow_day">Seuraa päivää</string>
     <string name="wp_folder">Kansio</string>
     <string name="wp_folder_choose">Valitse kansio</string>
     <string name="wp_media">Mediatiedosto</string>

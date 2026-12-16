@@ -294,6 +294,9 @@
     <string name="wp_subreddit">서브레딧</string>
     <string name="wp_custom_subreddit">맞춤 서브레딧</string>
     <string name="wp_custom_subreddit_hint">여러 이름은 +로 구분</string>
+    <string name="wp_apod_pictures">사진</string>
+    <string name="wp_apod_recent">최근 날짜</string>
+    <string name="wp_apod_follow_day">오늘 따라가기</string>
     <string name="wp_folder">폴더</string>
     <string name="wp_folder_choose">폴더 선택</string>
     <string name="wp_media">미디어 파일</string>

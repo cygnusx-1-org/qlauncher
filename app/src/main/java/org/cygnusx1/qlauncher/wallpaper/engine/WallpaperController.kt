@@ -401,14 +401,16 @@ class WallpaperController(
             index = (index + 1) % l.size
             visited++
             val w = l[index]
-            if (w.sameAs(_wallpaper.value)) {
+            // The same picture asking to be drawn another way (a new parameter) is drawn again.
+            val current = _wallpaper.value
+            if (w.sameAs(current) && w.displayMode == current?.displayMode && w.anyFormat == current?.anyFormat) {
                 // Nothing to change for a one-item list; otherwise look further.
                 if (l.size == 1 || ++sameSkips >= l.size) return
                 continue
             }
             val content = load(w)
             if (content != null) {
-                val placement = Acceptance.place(content.width, content.height, c.displayMode, c.wrongFormatMode, c.minAcceptedWidth, w.displayMode)
+                val placement = Acceptance.place(content.width, content.height, c.displayMode, c.wrongFormatMode, c.minAcceptedWidth, w.displayMode, w.anyFormat)
                 if (placement is Placement.Draw) {
                     failureStreak = 0
                     publish(w, content)
@@ -433,7 +435,7 @@ class WallpaperController(
         val current = _displayed.value
         if (current != null && l.any { it.sameAs(current.wallpaper) }) {
             val cc = current.content
-            val placement = Acceptance.place(cc.width, cc.height, c.displayMode, c.wrongFormatMode, c.minAcceptedWidth, current.wallpaper.displayMode)
+            val placement = Acceptance.place(cc.width, cc.height, c.displayMode, c.wrongFormatMode, c.minAcceptedWidth, current.wallpaper.displayMode, current.wallpaper.anyFormat)
             if (placement is Placement.Draw) return
         }
         index = s.index

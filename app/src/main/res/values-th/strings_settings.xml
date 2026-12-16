@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">subreddit ที่กำหนดเอง</string>
     <string name="wp_custom_subreddit_hint">หลายชื่อคั่นด้วย +</string>
+    <string name="wp_apod_pictures">รูปภาพ</string>
+    <string name="wp_apod_recent">วันล่าสุด</string>
+    <string name="wp_apod_follow_day">ตามวันนี้</string>
     <string name="wp_folder">โฟลเดอร์</string>
     <string name="wp_folder_choose">เลือกโฟลเดอร์</string>
     <string name="wp_media">ไฟล์สื่อ</string>

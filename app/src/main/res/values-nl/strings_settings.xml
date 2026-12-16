@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Aangepaste subreddit</string>
     <string name="wp_custom_subreddit_hint">Meerdere namen gescheiden door +</string>
+    <string name="wp_apod_pictures">Afbeeldingen</string>
+    <string name="wp_apod_recent">Recente dagen</string>
+    <string name="wp_apod_follow_day">De dag volgen</string>
     <string name="wp_folder">Map</string>
     <string name="wp_folder_choose">Kies een map</string>
     <string name="wp_media">Mediabestand</string>

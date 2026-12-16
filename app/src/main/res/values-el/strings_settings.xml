@@ -294,6 +294,9 @@
     <string name="wp_subreddit">Subreddit</string>
     <string name="wp_custom_subreddit">Προσαρμοσμένο subreddit</string>
     <string name="wp_custom_subreddit_hint">Πολλά ονόματα χωρισμένα με +</string>
+    <string name="wp_apod_pictures">Εικόνες</string>
+    <string name="wp_apod_recent">Πρόσφατες μέρες</string>
+    <string name="wp_apod_follow_day">Ακολούθηση της ημέρας</string>
     <string name="wp_folder">Φάκελος</string>
     <string name="wp_folder_choose">Επιλογή φακέλου</string>
     <string name="wp_media">Αρχείο πολυμέσων</string>
