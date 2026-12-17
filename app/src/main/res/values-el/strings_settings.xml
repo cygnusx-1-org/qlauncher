@@ -117,6 +117,7 @@
     <string name="settings_launcher_wallpaper">Ταπετσαρία εκκινητή</string>
     <string name="settings_configure">Διαμόρφωση</string>
     <string name="settings_show_wallpapers">Εμφάνιση ταπετσαριών</string>
+    <string name="settings_shuffle">Τυχαία σειρά</string>
     <string name="settings_picture_adjustment">Προσαρμογή εικόνας</string>
     <string name="settings_image_transition">Μετάβαση εικόνας</string>
     <string name="settings_update_frequency">Συχνότητα ενημέρωσης (λεπτά)</string>

@@ -159,8 +159,13 @@ fun GuidedPage(
         when (row) {
             is Row.Nav -> onNavigate(row.target)
             is Row.Toggle -> {
-                val v = row.effectiveValue?.invoke(ctx) ?: ctx.settings[row.key]
-                repo.update(row.key, !v)
+                val v = toggleValue(row, ctx)
+                val write = row.onToggle
+                if (write != null) {
+                    write(ctx, !v)
+                } else if (row.key != null) {
+                    repo.update(row.key, !v)
+                }
             }
             is Row.Dropdown -> {
                 state.expandedId = row.id
@@ -342,6 +347,10 @@ private fun RowList(
     }
 }
 
+/** A toggle's current value: its own reading, else its setting. */
+private fun toggleValue(row: Row.Toggle, ctx: RowContext): Boolean =
+    row.effectiveValue?.invoke(ctx) ?: row.key?.let { ctx.settings[it] } ?: false
+
 @Composable
 private fun RenderRow(row: Row, focused: Boolean, ctx: RowContext, repo: SettingsRepository, state: GuidedPageState) {
     val enabled = row.enabled(ctx)
@@ -350,7 +359,7 @@ private fun RenderRow(row: Row, focused: Boolean, ctx: RowContext, repo: Setting
     when (row) {
         is Row.Nav -> StandardRow(title, row.badges, row.description?.invoke(ctx)?.resolve(), row.icon, focused, enabled, Trailing.Chevron, tag)
         is Row.Toggle -> {
-            val checked = row.effectiveValue?.invoke(ctx) ?: ctx.settings[row.key]
+            val checked = toggleValue(row, ctx)
             StandardRow(
                 title, row.badges, row.description?.invoke(ctx)?.resolve(), row.icon, focused, enabled, Trailing.None, tag,
                 minHeight = GuidedDimens.ToggleMinHeight,

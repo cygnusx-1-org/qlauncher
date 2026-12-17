@@ -54,10 +54,12 @@ class RedditListCache(private val file: File) {
 }
 
 /**
- * *Reddit*: top posts of the month of the chosen subreddits, hot posts when that yields nothing,
- * read as the logged-in user, page by page until 100 pictures pass the filter. Logged out, it
- * serves the last cached list if any (the engine then shows the default wallpaper when there is
- * none) and the *Configure* page says a login is needed.
+ * *Reddit*: the hot posts of the chosen subreddits, read as the logged-in user, page by page until
+ * 100 pictures pass the filter. Hot rather than top: several subreddits read together come as one
+ * listing, and in a top listing a big subreddit's scores bury a small one's posts for hundreds of
+ * places, where hot's decay with age keeps both in the first page. Logged out, it serves the last
+ * cached list if any (the engine then shows the default wallpaper when there is none) and the
+ * *Configure* page says a login is needed.
  */
 class RedditProvider(
     private val api: RedditApi,
@@ -76,9 +78,7 @@ class RedditProvider(
             return cache.load(subs) ?: throw ProviderException(R.string.wallpaper_reddit_login_needed)
         }
         return try {
-            val f = filter()
-            var items = fetch(subs, "top", "month", f)
-            if (items.isEmpty()) items = fetch(subs, "hot", null, f)
+            val items = fetch(subs, filter())
             if (items.isNotEmpty()) cache.save(subs, items)
             items.ifEmpty { cache.load(subs).orEmpty() }
         } catch (e: RedditException.NotLoggedIn) {
@@ -97,12 +97,12 @@ class RedditProvider(
      * [MAX_PAGES] pages are read, so the pictures the filter drops are made up from later pages.
      * A failure on the first page is thrown; on a later page the pictures so far are kept.
      */
-    private suspend fun fetch(subs: String, sort: String, time: String?, f: RedditFilter): List<Wallpaper> {
+    private suspend fun fetch(subs: String, f: RedditFilter): List<Wallpaper> {
         val out = LinkedHashMap<String, Wallpaper>()
         var after: String? = null
         for (page in 0 until MAX_PAGES) {
             val listing = try {
-                val body = api.listing(subs, sort, time, after = after)
+                val body = api.listing(subs, "hot", null, after = after)
                 RedditListingParser.parse(body, f.minAcceptedWidth, f.skipWrongFormat) ?: throw IOException("not a listing")
             } catch (e: IOException) {
                 if (page == 0) throw e

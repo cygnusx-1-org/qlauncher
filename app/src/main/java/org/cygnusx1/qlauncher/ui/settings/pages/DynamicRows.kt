@@ -28,6 +28,7 @@ import org.cygnusx1.qlauncher.ui.settings.model.ValueFormat
 import org.cygnusx1.qlauncher.ui.settings.model.raw
 import org.cygnusx1.qlauncher.ui.settings.model.text
 import org.cygnusx1.qlauncher.ui.theme.QTheme
+import org.cygnusx1.qlauncher.wallpaper.ShuffledSources
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -217,6 +218,18 @@ object WallpaperPage {
                     "show_wallpapers", text(R.string.settings_show_wallpapers), { env.actions.openWallpaperGallery() },
                     description = { _ -> count()?.let { raw(it.toString()) } },
                     icon = "image", chevron = true,
+                ),
+                // Kept per source; disabled (not hidden) for sources with nothing to shuffle, so the rows below stay put.
+                Row.Toggle(
+                    key = null,
+                    title = text(R.string.settings_shuffle),
+                    id = Keys.Wallpaper.shuffled.name,
+                    icon = Keys.Wallpaper.shuffled.icon,
+                    enabled = { c -> ShuffledSources.offered(c.settings[Keys.Wallpaper.provider]) },
+                    effectiveValue = { c -> ShuffledSources.isOn(c.settings[Keys.Wallpaper.shuffled], c.settings[Keys.Wallpaper.provider]) },
+                    onToggle = { c, on ->
+                        env.repo.update(Keys.Wallpaper.shuffled, ShuffledSources.with(c.settings[Keys.Wallpaper.shuffled], c.settings[Keys.Wallpaper.provider], on))
+                    },
                 ),
                 nav("picture_adjustment", R.string.settings_picture_adjustment, PageIds.PICTURE_ADJUSTMENT, "tune"),
                 choice(

@@ -117,6 +117,7 @@
     <string name="settings_launcher_wallpaper">Imagine de fundal a lansatorului</string>
     <string name="settings_configure">Configurați</string>
     <string name="settings_show_wallpapers">Afișare imagini de fundal</string>
+    <string name="settings_shuffle">Ordine aleatorie</string>
     <string name="settings_picture_adjustment">Ajustarea imaginii</string>
     <string name="settings_image_transition">Tranziție imagine</string>
     <string name="settings_update_frequency">Frecvență de actualizare (min)</string>

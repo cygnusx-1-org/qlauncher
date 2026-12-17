@@ -67,30 +67,29 @@ class RedditProviderTest {
     private suspend fun fetch(params: String = "EarthPorn") = provider.getWallpapers(WallpaperEvent.TimeElapsed, params)
 
     @Test
-    fun readsTopOfTheMonth() = runTest {
+    fun readsHot() = runTest {
         server.enqueue(listing())
         server.enqueue(endPage())
         assertEquals(4, fetch().size)
         assertEquals(2, server.requestCount)
         val r = server.takeRequest()
-        assertEquals("/oauth/r/EarthPorn/top", r.url.encodedPath)
-        assertEquals("month", r.url.queryParameter("t"))
+        assertEquals("/oauth/r/EarthPorn/hot", r.url.encodedPath)
+        assertEquals(null, r.url.queryParameter("t"))
         assertEquals(null, r.url.queryParameter("after"))
         val next = server.takeRequest()
+        assertEquals("/oauth/r/EarthPorn/hot", next.url.encodedPath)
         assertEquals("t3_next", next.url.queryParameter("after"))
-        assertEquals("month", next.url.queryParameter("t"))
+        assertEquals(null, next.url.queryParameter("t"))
     }
 
     @Test
-    fun fallsBackToHotWhenTopIsEmpty() = runTest {
-        server.enqueue(endPage())
+    fun anEmptyListingServesTheCachedListWithoutTryingAnotherSort() = runTest {
         server.enqueue(listing())
         server.enqueue(endPage())
         assertEquals(4, fetch().size)
-        server.takeRequest()
-        val hot = server.takeRequest()
-        assertEquals("/oauth/r/EarthPorn/hot", hot.url.encodedPath)
-        assertEquals(null, hot.url.queryParameter("t"))
+        server.enqueue(endPage())
+        assertEquals(4, fetch().size)
+        assertEquals(3, server.requestCount)
     }
 
     @Test

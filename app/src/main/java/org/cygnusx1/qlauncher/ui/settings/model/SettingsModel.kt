@@ -114,16 +114,19 @@ sealed interface Row {
     ) : Row
 
     data class Toggle(
-        val key: BoolKey,
+        /** The setting it switches; null for a value kept elsewhere, read by [effectiveValue] and written by [onToggle]. */
+        val key: BoolKey?,
         override val title: UiText,
         val description: ((RowContext) -> UiText?)? = null,
-        override val icon: String? = key.icon,
-        override val badges: Set<Badge> = key.badges,
+        override val icon: String? = key?.icon,
+        override val badges: Set<Badge> = key?.badges.orEmpty(),
         override val visible: Predicate = Always,
         override val enabled: Predicate = Always,
         /** Overrides the stored value (for settings whose unset default is computed). */
         val effectiveValue: ((RowContext) -> Boolean)? = null,
-        override val id: String = key.name,
+        override val id: String = requireNotNull(key) { "a toggle without a key needs an id" }.name,
+        /** Stores the new value in place of writing [key]. */
+        val onToggle: ((RowContext, Boolean) -> Unit)? = null,
     ) : Row
 
     /** A slider over an [IntKey], [FloatKey] or [ChoiceKey] (letters). */

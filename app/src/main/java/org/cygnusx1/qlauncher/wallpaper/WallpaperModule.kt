@@ -233,6 +233,7 @@ class WallpaperModule(private val container: AppContainer) {
             wrongFormatMode = s[Keys.Wallpaper.wrongFormatMode],
             minAcceptedWidth = s[Keys.Wallpaper.minAcceptedWidth],
             providerPending = !builtIn && !discovered && pl.none { it.uuid == id },
+            shuffle = ShuffledSources.isOn(s[Keys.Wallpaper.shuffled], id),
         )
     }
 

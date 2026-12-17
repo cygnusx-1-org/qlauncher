@@ -117,6 +117,7 @@
     <string name="settings_launcher_wallpaper">Позадина покретача</string>
     <string name="settings_configure">Конфигуриши</string>
     <string name="settings_show_wallpapers">Прикажи позадине</string>
+    <string name="settings_shuffle">Насумичан редослед</string>
     <string name="settings_picture_adjustment">Подешавање слике</string>
     <string name="settings_image_transition">Прелаз између слика</string>
     <string name="settings_update_frequency">Учесталост промене (мин)</string>

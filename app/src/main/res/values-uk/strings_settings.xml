@@ -117,6 +117,7 @@
     <string name="settings_launcher_wallpaper">Шпалери лаунчера</string>
     <string name="settings_configure">Налаштувати</string>
     <string name="settings_show_wallpapers">Показувати шпалери</string>
+    <string name="settings_shuffle">Випадковий порядок</string>
     <string name="settings_picture_adjustment">Налаштування зображення</string>
     <string name="settings_image_transition">Перехід між зображеннями</string>
     <string name="settings_update_frequency">Частота оновлення (хв)</string>

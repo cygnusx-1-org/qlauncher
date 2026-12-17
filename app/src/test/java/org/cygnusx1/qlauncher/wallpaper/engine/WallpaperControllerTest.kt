@@ -25,6 +25,7 @@ import org.cygnusx1.qlauncher.wallpaper.source.DefaultProvider
 import org.cygnusx1.qlauncher.wallpaper.source.WallpaperProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,7 +72,7 @@ class WallpaperControllerTest {
 
     private fun w(name: String, type: WallpaperType = WallpaperType.IMAGE) = Wallpaper(uri = "https://example.org/$name.jpg", type = type)
 
-    private fun config(provider: String = "p1", delay: Int = 60, wrongFormat: Int = 5, ignoreVideo: Boolean = true) = EngineConfig(
+    private fun config(provider: String = "p1", delay: Int = 60, wrongFormat: Int = 5, ignoreVideo: Boolean = true, shuffle: Boolean = false) = EngineConfig(
         providerId = provider,
         params = "",
         updateDelaySeconds = delay,
@@ -79,6 +80,7 @@ class WallpaperControllerTest {
         displayMode = 0,
         wrongFormatMode = wrongFormat,
         minAcceptedWidth = 800,
+        shuffle = shuffle,
     )
 
     private class Rig(
@@ -95,9 +97,12 @@ class WallpaperControllerTest {
         cfg: EngineConfig = config(),
         loader: FakeLoader = FakeLoader(),
         last: FakeLast = FakeLast(),
+        /** The *Shuffle* seeds handed out in turn, 0 once they run out. */
+        seeds: List<Long> = emptyList(),
     ): Rig {
         val all = (providers + DefaultProvider()).associateBy { it.id }
         val flow = MutableStateFlow(cfg)
+        val nextSeeds = seeds.toMutableList()
         val controller = WallpaperController(
             scope = backgroundScope,
             config = flow,
@@ -106,6 +111,7 @@ class WallpaperControllerTest {
             clock = { testScheduler.currentTime },
             lastWallpaper = last,
             io = StandardTestDispatcher(testScheduler),
+            shuffleSeed = { nextSeeds.removeFirstOrNull() ?: 0L },
         )
         runCurrent()
         return Rig(controller, flow, loader, last)
@@ -115,6 +121,15 @@ class WallpaperControllerTest {
         advanceTimeBy(ms)
         runCurrent()
     }
+
+    /** One timer period: the next change. */
+    private fun TestScope.tick() = advance(60_000 + WallpaperController.EVENT_DEBOUNCE_MS)
+
+    /**
+     * Seeds whose shuffles of `a`..`h` all differ from each other and from the list order, and
+     * where no order starts with the item that ends the one before, so every round shows all eight.
+     */
+    private val shuffleSeeds = listOf(1L, 2L, 4L, 5L, 6L, 7L)
 
     @Test
     fun takesItemsInOrderAndWrapsRound() = runTest {
@@ -130,6 +145,46 @@ class WallpaperControllerTest {
         advance(60_000 + WallpaperController.EVENT_DEBOUNCE_MS)
         assertEquals(a.uri, r.shown)
         assertEquals(r.controller.items.value, listOf(a, b, c))
+    }
+
+    @Test
+    fun shuffleShowsEveryItemOncePerRoundInANewOrderEachRound() = runTest {
+        val items = "abcdefgh".map { w(it.toString()) }
+        val uris = items.map { it.uri }
+        val r = rig(listOf(FakeProvider("p1", items)), cfg = config(shuffle = true), seeds = shuffleSeeds)
+        r.controller.onStart()
+        runCurrent()
+        val round1 = listOf(r.shown) + (2..items.size).map { tick(); r.shown }
+        val round2 = (1..items.size).map { tick(); r.shown }
+        assertEquals(uris.toSet(), round1.toSet())
+        assertNotEquals(uris, round1)
+        assertEquals(uris.toSet(), round2.toSet())
+        assertNotEquals(round1, round2)
+        // The gallery keeps the provider's order.
+        assertEquals(items, r.controller.items.value)
+    }
+
+    @Test
+    fun switchingShuffleKeepsTheWallpaperOnScreenAndGoesOnFromIt() = runTest {
+        val items = "abcdefgh".map { w(it.toString()) }
+        val uris = items.map { it.uri }
+        val r = rig(listOf(FakeProvider("p1", items)), seeds = shuffleSeeds)
+        r.controller.onStart()
+        runCurrent()
+        tick()
+        assertEquals(uris[1], r.shown)
+        r.config.value = config(shuffle = true)
+        advance(1_000)
+        assertEquals(uris[1], r.shown)
+        assertEquals(items, r.controller.items.value)
+        tick()
+        val shuffled = r.shown
+        assertNotEquals(uris[1], shuffled)
+        r.config.value = config(shuffle = false)
+        advance(1_000)
+        assertEquals(shuffled, r.shown)
+        tick()
+        assertEquals(uris[(uris.indexOf(shuffled) + 1) % uris.size], r.shown)
     }
 
     @Test

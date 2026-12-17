@@ -119,6 +119,7 @@
     <string name="settings_launcher_wallpaper">Launcher wallpaper</string>
     <string name="settings_configure">Configure</string>
     <string name="settings_show_wallpapers">Show wallpapers</string>
+    <string name="settings_shuffle">Shuffle</string>
     <string name="settings_picture_adjustment">Picture adjustment</string>
     <string name="settings_image_transition">Image transition</string>
     <string name="settings_update_frequency">Update frequency (min)</string>

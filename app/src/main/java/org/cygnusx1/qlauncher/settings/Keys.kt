@@ -162,6 +162,12 @@ object Keys {
         /** Seconds; 0 = never change automatically. */
         val updateDelay = IntKey("wallpaper.update_delay", 60, 0, 3600, 15, "appearance_wallpaper_update_delay", theme = true, icon = "access_time").reg()
 
+        /**
+         * *Shuffle*, kept per source: the provider ids, separated by commas, whose wallpapers are
+         * taken in a random order. Only Reddit shuffles by default. See `ShuffledSources`.
+         */
+        val shuffled = StringKey("wallpaper.shuffled", WallpaperProviders.REDDIT, theme = true, icon = "shuffle").reg()
+
         /** 0 Automatic, 1 Crop, 2 Stretch, 3 Fit center, 4 Fit center + blurred background, 5 Blur. */
         val displayMode = ChoiceKey("wallpaper.display_mode", 0, 6, "appearance_wallpaper_display_mode", theme = true, icon = "photo").reg()
 

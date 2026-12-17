@@ -117,6 +117,7 @@
     <string name="settings_launcher_wallpaper">Fondo de pantalla do lanzador</string>
     <string name="settings_configure">Configurar</string>
     <string name="settings_show_wallpapers">Amosar fondos de pantalla</string>
+    <string name="settings_shuffle">Orde aleatoria</string>
     <string name="settings_picture_adjustment">Axuste da imaxe</string>
     <string name="settings_image_transition">Transición de imaxe</string>
     <string name="settings_update_frequency">Frecuencia de actualización (min)</string>

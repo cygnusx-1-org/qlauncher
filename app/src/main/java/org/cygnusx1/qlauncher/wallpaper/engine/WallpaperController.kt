@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.cygnusx1.qlauncher.apps.SortOrders
 import org.cygnusx1.qlauncher.settings.WallpaperProviders
 import org.cygnusx1.qlauncher.wallpaper.UpdateMode
 import org.cygnusx1.qlauncher.wallpaper.Wallpaper
@@ -35,6 +36,7 @@ import org.cygnusx1.qlauncher.wallpaper.WallpaperEvent
 import org.cygnusx1.qlauncher.wallpaper.WallpaperType
 import org.cygnusx1.qlauncher.wallpaper.source.ProviderStatus
 import org.cygnusx1.qlauncher.wallpaper.source.WallpaperProvider
+import kotlin.random.Random
 
 /** The settings the update loop depends on. */
 data class EngineConfig(
@@ -48,6 +50,8 @@ data class EngineConfig(
     val minAcceptedWidth: Int,
     /** True while the provider cannot be looked up yet (plugins are still being discovered). */
     val providerPending: Boolean = false,
+    /** *Shuffle* for this provider: its list is taken in a random order, a new one every round. */
+    val shuffle: Boolean = false,
 )
 
 /** Where the last shown wallpaper is kept between starts (`Keys.Internal.lastWallpaper`). */
@@ -61,6 +65,10 @@ interface LastWallpaperStore {
  *
  * - Items are taken in list order, `(index + 1) % size`, wrapping round; changing provider (or its
  *   parameter) resets the index.
+ * - With *Shuffle*, the rotation takes the list in a random order instead ([order]); the gallery
+ *   ([items]) keeps the provider's. The order depends only on a seed and each item's URI, so a
+ *   refetched list keeps the relative order of what it still holds. Each round is dealt a new
+ *   seed, as are a new provider (or parameter) and switching *Shuffle*.
  * - Events are filtered by the provider's update mode, debounced 200 ms, then the provider is
  *   asked for its list (or the cached list is used while it is younger than the provider's cache
  *   time and the event is the timer).
@@ -90,6 +98,8 @@ class WallpaperController(
     private val io: CoroutineDispatcher,
     private val onSeed: (Int) -> Unit = {},
     private val describeError: (Throwable) -> String? = { it.message },
+    /** A new seed for the *Shuffle* order. */
+    private val shuffleSeed: () -> Long = { Random.nextLong() },
 ) {
     private val _displayed = MutableStateFlow<DisplayedWallpaper?>(null)
 
@@ -133,6 +143,10 @@ class WallpaperController(
     @Volatile
     private var providerUpdateMode: Int = UpdateMode.TIME_ELAPSED
     private var list: List<Wallpaper> = emptyList()
+
+    /** [list] in the order the rotation takes it, which [index] points into: shuffled with [seed], or [list] itself. */
+    private var order: List<Wallpaper> = emptyList()
+    private var seed = shuffleSeed()
     private var listAt: Long? = null
     private var index = -1
     private var lastChangeAt: Long? = null
@@ -279,9 +293,26 @@ class WallpaperController(
             old == null -> providerChanged(initial = true)
             old.providerId != new.providerId || old.params != new.params -> providerChanged(initial = false)
             old.providerPending != new.providerPending -> providerChanged(initial = true)
-            old.updateDelaySeconds != new.updateDelaySeconds -> restartTimer()
+            else -> {
+                if (old.shuffle != new.shuffle) reorder()
+                if (old.updateDelaySeconds != new.updateDelaySeconds) restartTimer()
+            }
         }
     }
+
+    /**
+     * *Shuffle* was switched: the list is put in its new order with a new seed, and the rotation
+     * goes on from the wallpaper on screen. The wallpaper itself does not change.
+     */
+    private fun reorder() {
+        seed = shuffleSeed()
+        order = arrange(list)
+        index = order.indexOfFirst { it.sameAs(_wallpaper.value) }
+    }
+
+    /** [l] in rotation order: shuffled with [seed] when the provider has *Shuffle* on. */
+    private fun arrange(l: List<Wallpaper>): List<Wallpaper> =
+        if (cfg?.shuffle == true) SortOrders.shuffled(l, seed) { it.uri } else l
 
     /**
      * A new provider or parameter: the index and the cached list are reset and the first item is
@@ -295,6 +326,8 @@ class WallpaperController(
         providerUpdateMode = p?.updateMode ?: 0
         _loopsVideo.value = p?.fixed == true
         list = emptyList()
+        order = emptyList()
+        seed = shuffleSeed()
         listAt = null
         index = -1
         _items.value = emptyList()
@@ -346,11 +379,23 @@ class WallpaperController(
         val now = clock()
         val fresh = event is WallpaperEvent.TimeElapsed && p.cacheMillis > 0 &&
             listAt?.let { now - it < p.cacheMillis } == true
-        val l = if (fresh) list else fetch(p, event)
+        val l = if (fresh) order else fetch(p, event)
         step(l, firstForProvider = false)
     }
 
-    /** Asks [p] for its list; on failure the previous list stays. */
+    /**
+     * [l] has run out and the rotation wraps round: when [l] is the shuffled [order], the next
+     * round is dealt (a new seed and a new order, taken from the start) and returned; otherwise [l].
+     */
+    private fun newRound(l: List<Wallpaper>): List<Wallpaper> {
+        if (cfg?.shuffle != true || l !== order || l.size < 2) return l
+        seed = shuffleSeed()
+        order = arrange(list)
+        index = -1
+        return order
+    }
+
+    /** Asks [p] for its list; on failure the previous list stays. Returns it in rotation order. */
     private suspend fun fetch(p: WallpaperProvider, event: WallpaperEvent): List<Wallpaper> {
         val params = cfg?.params.orEmpty()
         setStatus(p.id) { it.copy(loading = true) }
@@ -358,17 +403,18 @@ class WallpaperController(
             val fetched = withContext(io) { p.getWallpapers(event, params) }
             if (p !== provider) return fetched
             list = fetched
+            order = arrange(fetched)
             listAt = clock()
             if (index >= fetched.size) index = -1
             _items.value = fetched
             setStatus(p.id) { it.copy(loading = false, count = fetched.size, error = null) }
-            return fetched
+            return order
         } catch (e: CancellationException) {
             setStatus(p.id) { it.copy(loading = false) }
             throw e
         } catch (e: Exception) {
             setStatus(p.id) { it.copy(loading = false, count = list.size, error = describeError(e)) }
-            return list
+            return order
         }
     }
 
@@ -376,13 +422,15 @@ class WallpaperController(
     private class Skipped(val index: Int, val wallpaper: Wallpaper, val content: WallpaperContent)
 
     /**
-     * Shows the next acceptable item of [l]. An empty list shows the default wallpaper when the
-     * provider has shown nothing yet, and otherwise leaves the screen alone.
+     * Shows the next acceptable item of [rotation] (or, once a shuffled one wraps, of the next round
+     * [newRound] deals). An empty list shows the default wallpaper when the provider has shown
+     * nothing yet, and otherwise leaves the screen alone.
      *
      * With the *Skip* policy, wrong-format items are passed over. When a round finds nothing that
      * fits, the first one passed over is shown anyway (see [settle]) rather than the default.
      */
-    private suspend fun step(l: List<Wallpaper>, firstForProvider: Boolean) {
+    private suspend fun step(rotation: List<Wallpaper>, firstForProvider: Boolean) {
+        var l = rotation
         if (l.isEmpty()) {
             if (firstForProvider || _wallpaper.value == null) showDefault()
             return
@@ -397,6 +445,14 @@ class WallpaperController(
             if (s != null && (visited >= l.size || failures > MAX_RETRIES)) {
                 settle(s, l, c)
                 return
+            }
+            // The round ends where the rotation wraps, even past an item that could not be shown.
+            if (index + 1 >= l.size) {
+                val next = newRound(l)
+                if (next !== l) {
+                    skipped = s?.let { Skipped(next.indexOfFirst { w -> w.sameAs(it.wallpaper) }, it.wallpaper, it.content) }
+                    l = next
+                }
             }
             index = (index + 1) % l.size
             visited++
