@@ -46,6 +46,11 @@ class ItemOverrideStore(
     fun recordLaunch(itemKey: String, now: Long = System.currentTimeMillis()) =
         update(itemKey) { it.copy(launchCount = it.launchCount + 1, lastLaunch = now) }
 
+    /** Replaces every override with what [transform] makes of the latest stored ones, atomically. */
+    suspend fun edit(transform: (Map<String, ItemOverride>) -> Map<String, ItemOverride>) {
+        store.updateData { all -> ItemOverrides(transform(all.items)) }
+    }
+
     suspend fun replaceAll(items: Map<String, ItemOverride>) {
         store.updateData { ItemOverrides(items) }
     }

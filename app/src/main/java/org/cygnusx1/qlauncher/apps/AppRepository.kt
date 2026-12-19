@@ -18,7 +18,9 @@ import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -54,11 +56,16 @@ data class PackageEvent(val action: String, val packageName: String?)
  *
  * The receiver is registered on the application context for the life of the process; the
  * module that owns this repository lives as long, so nothing needs unregistering.
+ *
+ * @param migrateKeys called with every app key after each scan and before its lists are
+ *   published, so what is stored under an app's old key can follow it to a new one
+ *   ([AppKeyMigrator]).
  */
 class AppRepository internal constructor(
     private val context: Context,
     private val scope: CoroutineScope,
     private val overrides: ItemOverrideStore,
+    private val migrateKeys: suspend (Set<String>) -> Unit = {},
 ) {
     private val pm: PackageManager = context.packageManager
     private val labelCache = ConcurrentHashMap<String, Pair<Long, String>>()
@@ -140,7 +147,18 @@ class AppRepository internal constructor(
     }
 
     private suspend fun rescan() {
-        scanLock.withLock { scanned.value = scan() }
+        scanLock.withLock {
+            val lists = scan()
+            // Before publishing, so the stores already hold an app's new key when its card first shows.
+            try {
+                migrateKeys(lists.all.mapTo(HashSet()) { it.key })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot move stored app keys", e)
+            }
+            scanned.value = lists
+        }
     }
 
     private fun AppInfo.withTitle(t: Map<String, String>) = t[key]?.let { copy(customTitle = it) } ?: this
@@ -239,7 +257,11 @@ class AppRepository internal constructor(
 
     private fun toScanned(ri: ResolveInfo, times: MutableMap<String, Pair<Long, Long>>): ScannedActivity? {
         val ai = ri.activityInfo ?: return null
-        if (!ai.enabled || !ai.applicationInfo.enabled) return null
+        // Not ai.enabled: that is the manifest's value, and the query has already applied the
+        // runtime state. An app offering a choice of icons declares each alternative as an
+        // <activity-alias android:enabled="false"> and enables the chosen one at run time, so
+        // checking it dropped those apps from every list.
+        if (!ai.applicationInfo.enabled) return null
         val pkg = ai.packageName
         val (installed, updated) = times.getOrPut(pkg) {
             PmCompat.packageInfo(pm, pkg)?.let { it.firstInstallTime to it.lastUpdateTime } ?: (0L to 0L)
@@ -268,6 +290,7 @@ class AppRepository internal constructor(
 
     private companion object {
         const val REFRESH_DEBOUNCE_MS = 300L
+        const val TAG = "QLApps"
     }
 }
 

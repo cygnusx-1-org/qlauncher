@@ -61,7 +61,12 @@ class AppsModule(private val container: AppContainer) {
     private val context: Context = container.app
     private val scope = container.scope
 
-    val apps: AppRepository = AppRepository(context, scope, container.itemOverrides)
+    val apps: AppRepository = AppRepository(
+        context,
+        scope,
+        container.itemOverrides,
+        AppKeyMigrator(container.categories, container.itemOverrides, container.settings)::migrate,
+    )
 
     val shortcuts: ShortcutRepository = ShortcutRepository(
         context,
