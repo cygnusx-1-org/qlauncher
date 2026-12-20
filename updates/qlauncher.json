@@ -1,13 +1,20 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.9/QLauncher_0.1.9_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.2.0/QLauncher_0.2.0_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.9/QLauncher_0.1.9_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.2.0/QLauncher_0.2.0_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.1.9/QLauncher_0.1.9_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/qlauncher/releases/download/0.2.0/QLauncher_0.2.0_armeabi-v7a.apk"
+    ]
+  },
+  "0.2.0": {
+    "versionCode": 2,
+    "changelog": [
+      "Implemented All apps menu can't be long held to interact with app properties #15",
+      "Fixed BACK from sidebar items going to the home screen instead of the sidebar"
     ]
   },
   "0.1.9": {
