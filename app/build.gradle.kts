@@ -39,8 +39,8 @@ android {
         applicationId = "org.cygnusx1.qlauncher"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.9"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // The content of the universal APK
