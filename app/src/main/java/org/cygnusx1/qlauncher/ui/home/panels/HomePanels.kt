@@ -89,8 +89,11 @@ sealed interface PanelSpec {
     data class HiddenItems(val id: Int) : PanelSpec
     data class DeleteCategory(val id: Int) : PanelSpec
     data class CategoryColor(val id: Int) : PanelSpec
-    data class AppMenu(val categoryId: Int, val key: String) : PanelSpec
-    data class PickCategory(val sourceId: Int, val key: String, val move: Boolean) : PanelSpec
+    /** An item's menu; [categoryId] is the row it was opened from, or null from All apps. */
+    data class AppMenu(val categoryId: Int?, val key: String) : PanelSpec
+
+    /** *Add to* / *Move to*: [sourceId] is the row the item came from, or null from All apps. */
+    data class PickCategory(val sourceId: Int?, val key: String, val move: Boolean) : PanelSpec
     data class Rename(val itemKey: String?, val categoryId: Int?) : PanelSpec
     data class ChangeIcon(val itemKey: String?, val categoryId: Int?) : PanelSpec
     data class Pictures(val items: List<org.cygnusx1.qlauncher.wallpaper.source.MediaItem>, val itemKey: String?, val categoryId: Int?) : PanelSpec
@@ -120,6 +123,9 @@ sealed interface PanelSpec {
 /** What the panels ask the activity to do. */
 interface HomeActions {
     fun open(card: CardItem, row: HomeRow?)
+
+    /** Opens the menu of app [key] on top of the panel showing it (All apps), behind the settings code as on the home screen. */
+    fun openAppMenu(key: String)
     fun runAction(action: BuiltInAction)
     fun appInfo(packageName: String)
     fun uninstall(packageName: String)
@@ -335,6 +341,7 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
                                     a.key, card.title,
                                     leading = { BannerThumb(controller.sources.images.app(a.key, a.isTv, o?.iconUri, o?.iconStyle, a.iconPack), a.isTv) },
                                     onClick = { actions.open(card, null) },
+                                    onLongClick = { actions.openAppMenu(a.key) },
                                 ),
                             )
                         }
@@ -496,7 +503,7 @@ private fun panelContent(spec: PanelSpec, controller: HomeController, actions: H
         is PanelSpec.AppMenu -> appMenu(spec, homeRows, inputs, channels, controller, actions, nav, nowPlaying, ::s)
 
         is PanelSpec.PickCategory -> {
-            val source = cat(spec.sourceId)
+            val source = spec.sourceId?.let { cat(it) }
             Built(
                 title = s(if (spec.move) R.string.menu_move_to else R.string.menu_add_to), icon = if (spec.move) "drive_file_move" else "playlist_add",
                 rows = controller.manualCategories().filter { it.first.id != spec.sourceId }.map { (c, t) ->
@@ -671,9 +678,12 @@ private fun appMenu(
     s: (Int, Array<out Any>) -> String,
 ): Built {
     fun t(id: Int, vararg a: Any) = s(id, a)
-    val row = rows.firstOrNull { it.id == spec.categoryId }
-    val category = inputs.categories.firstOrNull { it.id == spec.categoryId }
-    val card = row?.items?.firstOrNull { it.key == spec.key } ?: return Built(emptyList())
+    val row = spec.categoryId?.let { id -> rows.firstOrNull { it.id == id } }
+    val category = spec.categoryId?.let { id -> inputs.categories.firstOrNull { it.id == id } }
+    // From All apps there is no row: the app's card is built as a row would show it, so an app on
+    // no visible row still gets its menu.
+    val card = (if (spec.categoryId == null) controller.appCard(spec.key) else row?.items?.firstOrNull { it.key == spec.key })
+        ?: return Built(emptyList())
     val isApp = ItemKeys.isApp(card.key)
     val pkg = card.packageName
     val rows = buildList {
@@ -703,8 +713,9 @@ private fun appMenu(
             }
         }
         val visibility = buildList {
-            if (row.items.size > 1 && category != null && controller.canReorder(category)) add(PanelRow.Item("reorder", t(R.string.menu_reorder), icon = "swap_horiz", onClick = { nav.close(); actions.startCardReorder(row.id, card.key) }))
-            if (category != null) {
+            // Reorder, Remove from, Hide and Move to act on the row the menu was opened from: All apps has none.
+            if (row != null && category != null) {
+                if (row.items.size > 1 && controller.canReorder(category)) add(PanelRow.Item("reorder", t(R.string.menu_reorder), icon = "swap_horiz", onClick = { nav.close(); actions.startCardReorder(row.id, card.key) }))
                 if (category.type == CategoryType.MANUAL) {
                     add(PanelRow.Item("remove", t(R.string.menu_remove_from, row.title), icon = "remove_circle_outline", onClick = { controller.removeFrom(category.id, card.key); nav.close() }))
                 } else {
@@ -713,7 +724,9 @@ private fun appMenu(
             }
             if (isApp) {
                 add(PanelRow.Item("add_to", t(R.string.menu_add_to), icon = "playlist_add", trailing = PanelTrailing.Chevron, onClick = { nav.push(PanelSpec.PickCategory(spec.categoryId, card.key, move = false)) }))
-                add(PanelRow.Item("move_to", t(R.string.menu_move_to), icon = "drive_file_move", trailing = PanelTrailing.Chevron, onClick = { nav.push(PanelSpec.PickCategory(spec.categoryId, card.key, move = true)) }))
+                if (spec.categoryId != null) {
+                    add(PanelRow.Item("move_to", t(R.string.menu_move_to), icon = "drive_file_move", trailing = PanelTrailing.Chevron, onClick = { nav.push(PanelSpec.PickCategory(spec.categoryId, card.key, move = true)) }))
+                }
                 if (pkg != null && channels.any { it.packageName == pkg }) {
                     add(PanelRow.Item("channels", t(R.string.menu_channels), icon = "live_tv", trailing = PanelTrailing.Chevron, onClick = { nav.push(PanelSpec.ChannelApp(pkg)) }))
                 }
@@ -1000,7 +1013,10 @@ private fun RenamePanel(spec: PanelSpec.Rename, controller: HomeController, nav:
     val inputs by controller.inputs.collectAsStateWithLifecycle()
     val rows by controller.rows.collectAsStateWithLifecycle()
     val current = when {
-        spec.itemKey != null -> inputs.overrides[spec.itemKey]?.title ?: rows.flatMap { it.items }.firstOrNull { it.key == spec.itemKey }?.title.orEmpty()
+        // An app on no visible row (renamed from All apps) starts from its own label.
+        spec.itemKey != null -> inputs.overrides[spec.itemKey]?.title
+            ?: rows.flatMap { it.items }.firstOrNull { it.key == spec.itemKey }?.title
+            ?: inputs.apps.firstOrNull { it.key == spec.itemKey }?.label.orEmpty()
         spec.categoryId != null -> inputs.categories.firstOrNull { it.id == spec.categoryId }?.let { controller.title(it) }.orEmpty()
         else -> ""
     }

@@ -41,8 +41,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,10 +62,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.ui.settings.SettingsSwitch
 import org.cygnusx1.qlauncher.ui.theme.MaterialIcon
 import org.cygnusx1.qlauncher.ui.theme.QPalette
 import org.cygnusx1.qlauncher.ui.theme.QTheme
+
+/** How long OK is held for a long press: a home card's menu, a side-panel row's [PanelRow.Item.onLongClick]. */
+const val LONG_PRESS_MS = 300L
 
 /** Side-panel geometry: the card is `[1232,32][1872,1048]` px. */
 object PanelDimens {
@@ -133,7 +139,6 @@ sealed interface PanelRow {
 @Stable
 class PanelState(initial: Int = 0) {
     var selected by mutableIntStateOf(initial)
-    internal var downAt by mutableLongStateOf(0L)
     internal var longFired = false
 
     /** OK went down while this panel had focus (so its key-up is ours to act on). */
@@ -161,6 +166,8 @@ fun SidePanel(
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val scope = rememberCoroutineScope()
+    val longJob = remember { arrayOfNulls<Job>(1) }
 
     fun move(d: Int) {
         if (focusRows.isEmpty()) return
@@ -184,15 +191,28 @@ fun SidePanel(
                 true
             }
             Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                if (e.type == KeyEventType.KeyUp) longJob[0]?.cancel()
                 if (row == null || !row.enabled) return true
+                val long = row.onLongClick
                 if (down) {
                     if (e.nativeKeyEvent.repeatCount == 0) {
-                        state.downAt = System.currentTimeMillis()
                         state.longFired = false
                         state.downSeen = true
-                    } else if (state.downSeen && !state.longFired && row.onLongClick != null && System.currentTimeMillis() - state.downAt >= 300) {
+                        longJob[0]?.cancel()
+                        // Held for LONG_PRESS_MS: a long press, as on the home screen's cards,
+                        // also with a remote that does not auto-repeat a held key.
+                        if (long != null) {
+                            longJob[0] = scope.launch {
+                                delay(LONG_PRESS_MS)
+                                state.longFired = true
+                                long()
+                            }
+                        }
+                    } else if (state.downSeen && !state.longFired && long != null) {
+                        // An auto-repeated OK means the key is held: long press now.
+                        longJob[0]?.cancel()
                         state.longFired = true
-                        row.onLongClick.invoke()
+                        long()
                     }
                 } else if (e.type == KeyEventType.KeyUp) {
                     // The release of the press that opened this panel is not a click here.

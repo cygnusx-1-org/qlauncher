@@ -398,6 +398,11 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
         withLaunchCode(card.key, card.packageName) { launchCard(card, row) }
     }
 
+    /** Pushed on top, so BACK returns to the panel it was opened from. */
+    override fun openAppMenu(key: String) {
+        withSettingsCode { panels.add(PanelSpec.AppMenu(null, key)) }
+    }
+
     /**
      * Runs [block] after the parental code when the item, or the app it belongs to (a program,
      * a shortcut, a Now Playing card), is locked.
@@ -430,11 +435,15 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
         }
     }
 
+    /**
+     * Run from the sidebar, what [action] opens goes on top of it (a panel) or in front of it (an
+     * activity), so BACK returns to the sidebar. Run from a home-screen card, no panel is open.
+     */
     override fun runAction(action: BuiltInAction) {
         when (action) {
-            BuiltInAction.AllApps -> openPanel(PanelSpec.AllApps)
-            BuiltInAction.EditCategories -> withSettingsCode { openPanel(PanelSpec.EditCategories) }
-            BuiltInAction.EditChannels -> withSettingsCode { openPanel(PanelSpec.Channels) }
+            BuiltInAction.AllApps -> panels.add(PanelSpec.AllApps)
+            BuiltInAction.EditCategories -> withSettingsCode { panels.add(PanelSpec.EditCategories) }
+            BuiltInAction.EditChannels -> withSettingsCode { panels.add(PanelSpec.Channels) }
             BuiltInAction.LauncherSettings -> withSettingsCode { openSettings(PageIds.ROOT) }
             BuiltInAction.AndroidSettings -> openAndroidSettings()
             BuiltInAction.DisplayProfiles -> openSettings(PageIds.DISPLAY_PROFILES)
@@ -443,21 +452,16 @@ class MainActivity : ComponentActivity(), HomeActions, FirstRunActions {
             BuiltInAction.AboutApp -> openSettings(PageIds.ABOUT_APP)
             BuiltInAction.AboutDevice -> openSettings(PageIds.ABOUT_DEVICE)
             BuiltInAction.AboutWallpaper -> openSettings(PageIds.ABOUT_WALLPAPER)
-            BuiltInAction.AmlogicSettings, BuiltInAction.SmartHome, BuiltInAction.SwitchProfile -> {
-                panels.clear()
-                HomeSlots.runDeviceAction(this, action)
-            }
+            BuiltInAction.AmlogicSettings, BuiltInAction.SmartHome, BuiltInAction.SwitchProfile -> HomeSlots.runDeviceAction(this, action)
         }
     }
 
     private fun openSettings(page: String) {
-        panels.clear()
         startActivity(SettingsActivity.intent(this, page))
     }
 
     /** The system settings, in the handler `AppRepository.systemSettingsIntent` picks. */
     private fun openAndroidSettings() {
-        panels.clear()
         container.apps.apps.openSystemSettings(this)
     }
 

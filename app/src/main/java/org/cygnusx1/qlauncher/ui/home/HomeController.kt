@@ -170,6 +170,9 @@ class HomeController(
     /** Cards of any category, hidden ones included (folders, editors). */
     fun itemsOf(c: Category): List<CardItem> = content.items(c, inputs.value)
 
+    /** App [key]'s card, on a visible row or not (the All apps menu); null when it is not installed. */
+    fun appCard(key: String): CardItem? = content.appCard(key, inputs.value)
+
     /** Index of the default category among [rows], or 0. */
     fun defaultRowIndex(rows: List<HomeRow>): Int {
         val id = container.settings.current[Keys.Internal.defaultCategoryId]

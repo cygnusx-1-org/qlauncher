@@ -143,6 +143,9 @@ class HomeContent(private val context: Context, private val images: CardImages) 
     private fun tvRatio(input: HomeInputs) = CardRatio.entries.getOrElse(input.settings[Keys.Cards.tvRatio]) { CardRatio.R16_9 }.ratio
     private fun mobileRatio(input: HomeInputs) = CardRatio.entries.getOrElse(input.settings[Keys.Cards.mobileRatio]) { CardRatio.R1_1 }.ratio
 
+    /** App [key]'s card as a row would show it, whether or not it is on one; null when it is not installed. */
+    fun appCard(key: String, input: HomeInputs): CardItem? = input.apps.firstOrNull { it.key == key }?.let { app(it, input) }
+
     private fun app(a: HomeApp, input: HomeInputs): CardItem {
         val o = input.overrides[a.key]
         val tv = a.isTv

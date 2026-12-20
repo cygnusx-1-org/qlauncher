@@ -57,6 +57,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.cygnusx1.qlauncher.settings.Keys
 import org.cygnusx1.qlauncher.settings.Settings
+import org.cygnusx1.qlauncher.ui.components.LONG_PRESS_MS
 import org.cygnusx1.qlauncher.ui.theme.MaterialIcon
 import org.cygnusx1.qlauncher.ui.theme.QTheme
 
@@ -620,8 +621,6 @@ private fun Modifier.clipLeft(x: Float): Modifier = drawWithContent {
         this@drawWithContent.drawContent()
     }
 }
-
-private const val LONG_PRESS_MS = 300L
 
 /** With the rail open the rows start at x = 263 and shrink to 253x142 cards. */
 private const val RAIL_OPEN_ROW_LEFT = 263f
